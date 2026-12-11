@@ -26698,16 +26698,89 @@ function msUseTheme() {
     e
   );
 }
-function MsThemeToggle({ className: e }) {
-  let t = msUseTheme() === `dark`;
+function MsThemeHint({ onClose: e }) {
+  return (0, I.jsxs)(z.div, {
+    role: `status`,
+    initial: { opacity: 0, y: -6, scale: 0.96 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: { opacity: 0, y: -6, scale: 0.96 },
+    transition: { duration: 0.3, ease: [0.25, 0.1, 0.25, 1] },
+    style: { transformOrigin: `top right` },
+    className: `absolute top-[calc(100%+12px)] right-0 z-[60] w-[268px] rounded-[20px] bg-ink p-4 pr-10 text-left text-white shadow-[0_20px_50px_-12px_rgb(0_0_0/0.45)]`,
+    children: [
+      (0, I.jsx)(`span`, {
+        className: `absolute -top-1.5 right-[14px] size-3 rotate-45 rounded-[3px] bg-ink`,
+        'aria-hidden': `true`,
+      }),
+      (0, I.jsx)(`p`, { className: `text-[14px] font-medium text-white`, children: `Modo noturno` }),
+      (0, I.jsx)(`p`, {
+        className: `mt-1 text-[12.5px] leading-snug text-white/60`,
+        children: `Toque neste botão para alternar entre o modo noturno e o modo normal. Sua escolha fica salva.`,
+      }),
+      (0, I.jsx)(`button`, {
+        type: `button`,
+        onClick: e,
+        'aria-label': `Fechar dica`,
+        className: `absolute top-3 right-3 grid size-6 place-items-center rounded-full bg-white/10 text-white/60 hover:bg-white/20 hover:text-white`,
+        children: (0, I.jsx)(yv, { className: `size-3.5` }),
+      }),
+      (0, I.jsx)(`span`, {
+        className: `absolute inset-x-4 bottom-2 h-0.5 overflow-hidden rounded-full bg-white/10`,
+        'aria-hidden': `true`,
+        children: (0, I.jsx)(z.span, {
+          className: `block h-full rounded-full bg-[var(--lime)]`,
+          initial: { width: `100%` },
+          animate: { width: `0%` },
+          transition: { duration: 10, ease: `linear` },
+        }),
+      }),
+    ],
+  });
+}
+function MsThemeToggle({ className: e, hint: h }) {
+  let t = msUseTheme() === `dark`,
+    [dica, setDica] = (0, b.useState)(!1),
+    nunca = () => {
+      try {
+        localStorage.setItem(`ms-theme-hint-off`, `1`);
+      } catch {}
+      setDica(!1);
+    };
+  (0, b.useEffect)(() => {
+    if (!h) return;
+    let e;
+    try {
+      if (localStorage.getItem(`ms-theme-hint-off`) || sessionStorage.getItem(`ms-theme-hint-seen`)) return;
+    } catch {}
+    // espera 0,9 s e, se o tour guiado estiver aberto, aguarda ele terminar
+    let t = setInterval(() => {
+      if (document.querySelector(`.tour-mask`)) return;
+      clearInterval(t);
+      try {
+        sessionStorage.setItem(`ms-theme-hint-seen`, `1`);
+      } catch {}
+      (setDica(!0), (e = setTimeout(() => setDica(!1), 1e4)));
+    }, 900);
+    return () => {
+      (clearInterval(t), clearTimeout(e));
+    };
+  }, [h]);
+  return (0, I.jsxs)(`div`, {
+    className: U(`relative shrink-0`, e),
+    children: [
+      (0, I.jsx)(MsThemeButton, { t, onToggle: () => (msSetTheme(t ? `light` : `dark`, !0), dica && nunca()) }),
+      (0, I.jsx)(R, { children: dica && (0, I.jsx)(MsThemeHint, { onClose: nunca }) }),
+    ],
+  });
+}
+function MsThemeButton({ t, onToggle: e }) {
   return (0, I.jsx)(`button`, {
     type: `button`,
-    onClick: () => msSetTheme(t ? `light` : `dark`, !0),
+    onClick: e,
     'aria-label': t ? `Ativar modo claro` : `Ativar modo noturno`,
     title: t ? `Modo claro` : `Modo noturno`,
     className: U(
       `grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white text-ink ring-1 ring-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow hover:shadow-[0_6px_18px_-8px_rgb(0_0_0/0.2)]`,
-      e,
     ),
     children: (0, I.jsx)(R, {
       mode: `wait`,
@@ -40549,7 +40622,7 @@ function n8({ crumbs: e }) {
         (0, I.jsx)(`div`, { className: `lg:hidden`, children: (0, I.jsx)($b, { compact: !0 }) }),
         (0, I.jsx)(`div`, { className: `min-w-0 flex-1 overflow-x-auto no-scrollbar`, children: e }),
         (0, I.jsx)(t8, {}),
-        (0, I.jsx)(MsThemeToggle, {}),
+        (0, I.jsx)(MsThemeToggle, { hint: !0 }),
         (0, I.jsx)(T4, {
           align: `right`,
           width: 360,
