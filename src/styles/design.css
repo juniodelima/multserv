@@ -286,6 +286,10 @@
     text-transform: none;
     letter-spacing: 0;
   }
+  /* verde-limão como TEXTO: tom mais escuro da mesma família para leitura */
+  .text-ok {
+    color: color-mix(in srgb, var(--color-ok) 62%, black);
+  }
   /* números de indicadores: peso leve, estilo display */
   .font-extrabold.tabular-nums,
   .font-bold.tabular-nums.text-\[26px\] {

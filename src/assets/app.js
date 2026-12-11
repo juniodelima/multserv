@@ -20281,7 +20281,7 @@ var Vp = Object.assign(Bp(), { addEffect: Qa, removeEffect: $a }),
       nascimento: `1986-08-09`,
       situacao: `Desligado`,
       meses: Kp(`ctr-1`, void 0, `2026-08`),
-      cor: `#B4500F`,
+      cor: `#3F5512`,
     },
     {
       id: `col-5`,
@@ -21425,7 +21425,7 @@ var Em = (e, t = 2) => String(e).padStart(t, `0`),
     `Silva.Santos.Oliveira.Souza.Rodrigues.Ferreira.Alves.Pereira.Lima.Gomes.Costa.Ribeiro.Martins.Carvalho.Almeida.Lopes.Soares.Fernandes.Vieira.Barbosa.Rocha.Dias.Nascimento.Andrade.Moreira.Nunes.Marques.Machado.Mendes.Freitas`.split(
       `.`,
     ),
-  Mm = [`#2B2B2B`, `#5E5E5E`, `#B4500F`, `#111111`, `#7A2E0E`, `#8A6D1A`, `#3D3D3D`],
+  Mm = [`#2B2B2B`, `#5E5E5E`, `#3F5512`, `#111111`, `#56731A`, `#6E6E73`, `#3D3D3D`],
   Nm = [
     {
       id: `emp-4`,
@@ -26586,9 +26586,9 @@ function l4({ list: e }) {
                     ],
                   }),
                   (0, I.jsx)(`div`, {
-                    className: `h-2 bg-bg`,
+                    className: `h-1.5 overflow-hidden rounded-full bg-[var(--tint-2)]`,
                     children: (0, I.jsx)(`div`, {
-                      className: U(`h-2`, a >= 85 ? `bg-ok` : a >= 70 ? `bg-warn` : `bg-bad`),
+                      className: U(`h-1.5 rounded-full`, a >= 85 ? `bg-ok` : a >= 70 ? `bg-warn` : `bg-bad`),
                       style: { width: `${a}%` },
                     }),
                   }),
@@ -26623,8 +26623,8 @@ var u4 = {
       primary: `#1D1D1F`,
       highlight: `#8E8E93`,
       accent: `#B6E43A`,
-      ok: `#28A745`,
-      warn: `#F59E0B`,
+      ok: `#7DB91B`,
+      warn: `#1D1D1F`,
       bad: `#E5342A`,
       bg: `#F5F5F7`,
       ink: `#1D1D1F`,
@@ -28510,13 +28510,13 @@ var d3 = { entregue: s_, analise: j1, atrasado: y_, aguardando: D_ },
   };
 function p3({ pct: e, atrasado: t, className: n }) {
   return (0, I.jsx)(`span`, {
-    className: U(`block h-2 overflow-hidden bg-[var(--tint-3)]`, n),
+    className: U(`block h-1.5 overflow-hidden rounded-full bg-[var(--tint-2)]`, n),
     role: `progressbar`,
     'aria-valuenow': e,
     'aria-valuemin': 0,
     'aria-valuemax': 100,
     children: (0, I.jsx)(z.span, {
-      className: U(`block h-full`, t ? `bg-warn` : `bg-ok`),
+      className: U(`block h-full rounded-full`, t ? `bg-warn` : `bg-ok`),
       initial: { width: 0 },
       animate: { width: `${e}%` },
       transition: { duration: 0.6 },
@@ -34636,7 +34636,7 @@ function K6({ only: e, essenciais: t, semQuadrosDocs: n }) {
                               ],
                             }),
                             (0, I.jsx)(`span`, {
-                              className: `block h-2 bg-[var(--tint-3)]`,
+                              className: `block h-1.5 overflow-hidden rounded-full bg-[var(--tint-2)]`,
                               children: (0, I.jsx)(`span`, {
                                 className: U(`block h-full`, c.ck.atrasado ? `bg-warn` : `bg-ok`),
                                 style: { width: `${c.ckPct}%` },
@@ -39690,7 +39690,7 @@ function MsHome() {
                 className: `mt-auto grid grid-cols-3 gap-2`,
                 children: [
                   { k: `vencidos`, l: `Vencidos`, v: p.vencidos.length, c: `#ff6b61` },
-                  { k: `pendentes`, l: `Pendentes`, v: p.pendentes.length, c: `#ffc145` },
+                  { k: `pendentes`, l: `Pendentes`, v: p.pendentes.length, c: `#ffffff` },
                   { k: `avencer`, l: `A vencer`, v: p.avencer.length, c: `var(--lime)` },
                 ].map((e) =>
                   (0, I.jsxs)(

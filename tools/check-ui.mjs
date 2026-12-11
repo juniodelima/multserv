@@ -15,4 +15,12 @@ await p.keyboard.press('Escape'); await sleep(500);
 await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control'); await sleep(600);
 await p.keyboard.type('ana'); await sleep(600);
 await p.screenshot({ path: out + '/search.png' });
+// tela de um contrato (pastas mensais)
+await p.keyboard.press('Escape'); await sleep(400);
+await p.evaluate(() => document.querySelector('[data-tour="nav-grupo-contratos"][aria-expanded="false"]')?.click()); await sleep(400);
+await p.evaluate(() => document.querySelector('[data-tour="nav-inicio"]')?.click()); await sleep(1500);
+await p.screenshot({ path: out + '/contratos.png' });
+await p.evaluate(() => document.querySelector('[data-tour="contract-item"]')?.click()); await sleep(1800);
+await p.evaluate(() => window.scrollTo(0, 420)); await sleep(500);
+await p.screenshot({ path: out + '/contrato-pastas.png' });
 await b.close();
