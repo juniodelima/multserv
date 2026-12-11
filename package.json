@@ -1,0 +1,19 @@
+{
+  "name": "multserv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "css": "tailwindcss -i src/styles/main.css -o src/assets/style.css",
+    "build": "npm run css && node tools/build.mjs",
+    "dev": "npx --yes serve src -l 5173",
+    "shots": "node tools/tour.mjs shots",
+    "split": "node tools/split.mjs",
+    "format": "prettier --write src/assets/app.js src/styles"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "prettier": "^3.6.0",
+    "puppeteer-core": "^26.1.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,295 @@
+/* =====================================================================
+   MULTSERV · Design 2026
+   Camada visual carregada DEPOIS de style.css. Linguagem: claro, leve,
+   linhas finas, cantos generosos, tipografia leve, um acento verde-limão.
+   As cores base vêm de u4.colors (app.js), aplicadas como variáveis CSS.
+   ===================================================================== */
+
+
+:root {
+  --tint-1: #fafafa;
+  --tint-2: #f2f2f4;
+  --tint-3: #e8e8ed;
+  --tint-4: #d2d2d7;
+  --shadow-c: #0000001a;
+  --hair: rgb(0 0 0 / 0.06);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --shadow-soft: 0 1px 1px rgb(0 0 0 / 0.02), 0 6px 24px -10px rgb(0 0 0 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.03), 0 18px 40px -16px rgb(0 0 0 / 0.16);
+  --lime: #c6f24e;
+  --lime-deep: #8cc820;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    letter-spacing: -0.006em;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.022em;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--lime) 60%, transparent);
+    color: var(--color-ink);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c7c7cc transparent;
+  }
+}
+
+@layer components {
+  /* Fundo geral: substitui o antigo hero escuro */
+  .hero-bg {
+    background:
+      radial-gradient(1100px 520px at 100% -10%, rgb(198 242 78 / 0.16), transparent 60%),
+      radial-gradient(900px 480px at -10% 110%, rgb(255 182 210 / 0.14), transparent 60%),
+      var(--color-bg);
+  }
+
+  /* Vidro claro (trilhas de navegação, barras flutuantes) */
+  .glass {
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    background: rgb(255 255 255 / 0.72);
+    border: 1px solid var(--hair);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--hair);
+    border-radius: 24px;
+    box-shadow: var(--shadow-soft);
+  }
+  .card-hover {
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+  .card-hover:hover {
+    border-color: var(--hair);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .link {
+    color: var(--color-ink);
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 13px;
+    opacity: 0.72;
+    transition: opacity 0.2s;
+  }
+  .link:hover {
+    text-decoration: none;
+    opacity: 1;
+  }
+
+  .input {
+    background: var(--tint-2);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 15px;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  .input:hover {
+    background: #ececf0;
+  }
+  .input:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 4px rgb(0 0 0 / 0.06);
+  }
+
+  .btn {
+    border-radius: 999px;
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    transition:
+      background 0.2s,
+      transform 0.15s,
+      box-shadow 0.2s,
+      opacity 0.2s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: #fff;
+    border: 1px solid var(--color-ink);
+  }
+  .btn-primary:hover {
+    background: #000;
+    box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.5);
+  }
+  .btn-primary svg {
+    color: var(--lime);
+  }
+  .btn-ghost {
+    background: #fff;
+    color: var(--color-ink);
+    border: 1px solid var(--tint-3);
+  }
+  .btn-ghost svg {
+    color: var(--color-ink);
+    opacity: 0.7;
+  }
+  .btn-ghost:hover {
+    background: var(--tint-2);
+    border-color: var(--tint-3);
+  }
+  .btn-danger {
+    background: #fff0ef;
+    color: #c4271e;
+    border: 1px solid transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .skeleton {
+    border-radius: 12px;
+  }
+
+  /* Tabelas: sem caixa alta, linhas finas, cabeçalho discreto */
+  table.grid-table {
+    font-size: 14px;
+  }
+  table.grid-table th {
+    background: transparent;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--tint-3);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 12px 14px;
+  }
+  table.grid-table th button {
+    text-transform: none !important;
+  }
+  table.grid-table td {
+    border-bottom: 1px solid #f0f0f3;
+    padding: 12px 14px;
+  }
+  table.grid-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  table.grid-table tbody tr:hover {
+    background: #fafafb;
+  }
+  table.grid-table tbody tr.selected {
+    background: var(--tint-2);
+  }
+  @media (width<=639px) {
+    table.grid-table tbody tr {
+      border-bottom: 1px solid #f0f0f3;
+    }
+  }
+
+  /* Tour guiado */
+  .tour-mask {
+    background: rgb(29 29 31 / 0.45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .tour-ring {
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 6px rgb(198 242 78 / 0.7);
+    animation: none;
+  }
+
+  /* ---------- Peças do novo layout ---------- */
+  .ms-side {
+    background: rgb(255 255 255 / 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid var(--hair);
+    box-shadow: var(--shadow-soft);
+  }
+  .ms-pill-nav {
+    background: rgb(255 255 255 / 0.85);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid var(--hair);
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.18);
+  }
+  .ms-dark {
+    background:
+      radial-gradient(420px 260px at 85% 0%, rgb(198 242 78 / 0.22), transparent 70%),
+      radial-gradient(360px 240px at 0% 100%, rgb(255 255 255 / 0.06), transparent 70%),
+      #141416;
+    color: #fff;
+    border: 1px solid #ffffff10;
+  }
+  .ms-lime {
+    background:
+      radial-gradient(260px 200px at 80% 110%, rgb(255 255 255 / 0.55), transparent 70%),
+      linear-gradient(160deg, #e4fb9c 0%, #c6f24e 55%, #a6dd2c 100%);
+    color: #1d1d1f;
+    border: 1px solid rgb(0 0 0 / 0.04);
+  }
+  .ms-num {
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .ms-eyebrow {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-muted);
+    letter-spacing: 0;
+  }
+  .ms-dots {
+    background-image: radial-gradient(currentColor 1px, transparent 1.2px);
+    background-size: 8px 8px;
+    opacity: 0.18;
+  }
+  .ms-orb {
+    filter: blur(60px);
+    border-radius: 999px;
+    position: absolute;
+    pointer-events: none;
+  }
+}
+
+/* Ajustes globais sobre utilitários herdados (especificidade maior que um utilitário isolado) */
+@layer utilities {
+  /* rótulos em CAIXA ALTA viram texto normal, mais calmo */
+  .uppercase.tracking-wide,
+  .uppercase.tracking-\[0\.08em\],
+  .uppercase.tracking-\[0\.04em\] {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  /* números de indicadores: peso leve, estilo display */
+  .font-extrabold.tabular-nums,
+  .font-bold.tabular-nums.text-\[26px\] {
+    font-weight: 400;
+    letter-spacing: -0.035em;
+  }
+}

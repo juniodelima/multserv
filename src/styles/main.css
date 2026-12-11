@@ -1,0 +1,54 @@
+/* Entrada do Tailwind v4. Gera src/assets/style.css (npm run css).
+   As classes são lidas de src/assets/app.js. */
+@import 'tailwindcss' source(none);
+@source '../assets/app.js';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+  --font-weight-semibold: 560;
+  --font-weight-bold: 620;
+  --font-weight-extrabold: 660;
+  --tracking-tight: -0.022em;
+  --default-transition-duration: 0.2s;
+  --default-transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --drop-shadow-lg: 0 4px 12px #0000000f;
+  /* Paleta: os valores reais são aplicados em tempo de execução por u4.colors (app.js) */
+  --color-brand: #1d1d1f;
+  --color-brand-2: #424245;
+  --color-primary: #1d1d1f;
+  --color-highlight: #8e8e93;
+  --color-accent: #b6e43a;
+  --color-bg: #f5f5f7;
+  --color-ok: #28a745;
+  --color-warn: #f59e0b;
+  --color-bad: #e5342a;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-line: #e8e8ed;
+  --color-lime: #c6f24e;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  * {
+    min-width: 0;
+  }
+}
+
+@import './legacy.css';
+@import './design.css';
