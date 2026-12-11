@@ -31,4 +31,6 @@ html = html.replace(/href="\.\/assets\/icons\/([\w.-]+\.png)"/g, (_, f) =>
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 const out = path.join(root, 'dist', 'MULTSERV-sistema-completo.html');
 fs.writeFileSync(out, html);
+// index.html: página servida na hospedagem (Vercel etc.)
+fs.writeFileSync(path.join(root, 'dist', 'index.html'), html);
 console.log(`ok: dist/MULTSERV-sistema-completo.html (${(html.length / 1024).toFixed(0)} KB)`);
