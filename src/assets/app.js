@@ -26766,7 +26766,7 @@ function MsThemeToggle({ className: e, hint: h }) {
     };
   }, [h]);
   return (0, I.jsxs)(`div`, {
-    className: U(`relative shrink-0`, e),
+    className: U(e || `relative`, `shrink-0`),
     children: [
       (0, I.jsx)(MsThemeButton, { t, onToggle: () => (msSetTheme(t ? `light` : `dark`, !0), dica && nunca()) }),
       (0, I.jsx)(R, { children: dica && (0, I.jsx)(MsThemeHint, { onClose: nunca }) }),
