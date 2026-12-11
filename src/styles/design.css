@@ -18,6 +18,12 @@
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.03), 0 18px 40px -16px rgb(0 0 0 / 0.16);
   --lime: #c6f24e;
   --lime-deep: #8cc820;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --row-line: #f0f0f3;
+  --row-hover: #fafafb;
+  --glass-bg: rgb(255 255 255 / 0.72);
+  --side-bg: rgb(255 255 255 / 0.78);
 }
 
 @layer base {
@@ -60,13 +66,13 @@
   .glass {
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
-    background: rgb(255 255 255 / 0.72);
+    background: var(--glass-bg);
     border: 1px solid var(--hair);
     box-shadow: var(--shadow-soft);
   }
 
   .card {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--hair);
     border-radius: 24px;
     box-shadow: var(--shadow-soft);
@@ -111,7 +117,7 @@
   }
   .input:focus {
     outline: none;
-    background: #fff;
+    background: var(--surface);
     border-color: var(--color-ink);
     box-shadow: 0 0 0 4px rgb(0 0 0 / 0.06);
   }
@@ -145,7 +151,7 @@
     color: var(--lime);
   }
   .btn-ghost {
-    background: #fff;
+    background: var(--surface);
     color: var(--color-ink);
     border: 1px solid var(--tint-3);
   }
@@ -190,21 +196,21 @@
     text-transform: none !important;
   }
   table.grid-table td {
-    border-bottom: 1px solid #f0f0f3;
+    border-bottom: 1px solid var(--row-line);
     padding: 12px 14px;
   }
   table.grid-table tbody tr:last-child td {
     border-bottom: 0;
   }
   table.grid-table tbody tr:hover {
-    background: #fafafb;
+    background: var(--row-hover);
   }
   table.grid-table tbody tr.selected {
     background: var(--tint-2);
   }
   @media (width<=639px) {
     table.grid-table tbody tr {
-      border-bottom: 1px solid #f0f0f3;
+      border-bottom: 1px solid var(--row-line);
     }
   }
 
@@ -224,14 +230,14 @@
 
   /* ---------- Peças do novo layout ---------- */
   .ms-side {
-    background: rgb(255 255 255 / 0.78);
+    background: var(--side-bg);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
     border: 1px solid var(--hair);
     box-shadow: var(--shadow-soft);
   }
   .ms-pill-nav {
-    background: rgb(255 255 255 / 0.85);
+    background: var(--side-bg);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
     border: 1px solid var(--hair);
@@ -295,5 +301,142 @@
   .font-bold.tabular-nums.text-\[26px\] {
     font-weight: 400;
     letter-spacing: -0.035em;
+  }
+}
+
+/* =====================================================================
+   MODO NOTURNO (html.ms-night) — mesmo estilo, fundo escuro.
+   As cores base (ink, bg, muted...) trocam em tempo de execução via
+   msSetTheme() no app.js; aqui ficam superfícies e ajustes.
+   ===================================================================== */
+html.ms-night {
+  color-scheme: dark;
+  --tint-1: #1f1f22;
+  --tint-2: #26262a;
+  --tint-3: #313136;
+  --tint-4: #48484e;
+  --hair: rgb(255 255 255 / 0.08);
+  --shadow-c: #00000080;
+  --surface: #161618;
+  --surface-2: #1f1f22;
+  --row-line: #232327;
+  --row-hover: #1c1c1f;
+  --glass-bg: rgb(28 28 31 / 0.72);
+  --side-bg: rgb(22 22 24 / 0.82);
+  --shadow-soft: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 22px 44px -16px rgb(0 0 0 / 0.8);
+}
+
+@layer components {
+  .ms-night .hero-bg {
+    background:
+      radial-gradient(1100px 520px at 100% -10%, rgb(198 242 78 / 0.07), transparent 60%),
+      radial-gradient(900px 480px at -10% 110%, rgb(255 182 210 / 0.05), transparent 60%),
+      var(--color-bg);
+  }
+  .ms-night .btn-primary {
+    background: #f5f5f7;
+    border-color: #f5f5f7;
+    color: #1d1d1f;
+  }
+  .ms-night .btn-primary:hover {
+    background: #fff;
+    box-shadow: 0 8px 24px -10px rgb(255 255 255 / 0.25);
+  }
+  .ms-night .btn-primary svg {
+    color: #4d7c0f;
+  }
+  .ms-night .btn-ghost:hover {
+    background: var(--tint-2);
+  }
+  .ms-night .btn-danger {
+    background: rgb(255 69 58 / 0.14);
+    color: #ff6b61;
+  }
+  .ms-night .input:hover {
+    background: var(--tint-3);
+  }
+  .ms-night .input:focus {
+    border-color: #f5f5f7;
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.08);
+  }
+  .ms-night .ms-dark {
+    background:
+      radial-gradient(420px 260px at 85% 0%, rgb(198 242 78 / 0.18), transparent 70%),
+      #1a1a1d;
+  }
+  .ms-night .ms-orb {
+    opacity: 0.35;
+  }
+  .ms-night * {
+    scrollbar-color: #48484e transparent;
+  }
+}
+
+@layer utilities {
+  /* Cartão verde-limão continua com texto escuro */
+  .ms-lime,
+  .bg-\[var\(--lime\)\] {
+    --color-ink: #1d1d1f;
+    --color-muted: #3a3a3c;
+  }
+  .ms-on-ink {
+    color: #fff;
+  }
+  .ms-night .ms-on-ink {
+    color: #1d1d1f;
+  }
+  /* superfícies brancas viram grafite */
+  .ms-night .bg-white,
+  .ms-night .bg-white\/85,
+  .ms-night .bg-white\/95 {
+    background-color: var(--surface);
+  }
+  .ms-night [role='tab'][aria-selected='true'].bg-white {
+    background-color: #3a3a3f;
+  }
+  /* "pílulas pretas" viram claras: o texto branco delas fica escuro */
+  .ms-night :is(.bg-ink, .bg-brand, .bg-primary).text-white,
+  .ms-night :is(.bg-ink, .bg-brand).text-white .text-white {
+    color: #1d1d1f;
+  }
+  .ms-night :is(.bg-ink, .bg-brand, .ms-on-ink) .text-white\/60,
+  .ms-night :is(.bg-ink, .bg-brand, .ms-on-ink) .text-white\/80 {
+    color: rgb(29 29 31 / 0.6);
+  }
+  .ms-night .bg-ink.text-\[var\(--lime\)\],
+  .ms-night :is(.bg-ink, .ms-on-ink) .text-\[var\(--lime\)\] {
+    color: #4d7c0f;
+  }
+  .ms-night .ms-lime .bg-ink.text-\[var\(--lime\)\] {
+    color: var(--lime);
+  }
+  .ms-night .bg-ink .bg-white\/10,
+  .ms-night .bg-ink .bg-white\/15 {
+    background-color: rgb(0 0 0 / 0.08);
+  }
+  /* linhas e anéis finos */
+  .ms-night :is(.ring-black\/\[0\.06\], .ring-black\/\[0\.05\], .ring-black\/5, .ring-black\/15) {
+    --tw-ring-color: rgb(255 255 255 / 0.09);
+  }
+  .ms-night :is(.border-black\/\[0\.05\], .border-black\/\[0\.06\]) {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+  .ms-night .bg-black\/\[0\.07\] {
+    background-color: rgb(255 255 255 / 0.08);
+  }
+  .ms-night .hover\:bg-black\/\[0\.04\]:hover,
+  .ms-night .hover\:bg-black\/5:hover {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+  .ms-night .bg-slate-100,
+  .ms-night .bg-slate-200 {
+    background-color: var(--tint-3);
+  }
+  .ms-night :is(.text-slate-500, .text-slate-600) {
+    color: #aeaeb2;
+  }
+  .ms-night .text-ok {
+    color: var(--color-ok);
   }
 }

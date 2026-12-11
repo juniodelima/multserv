@@ -9,6 +9,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const page = await browser.newPage();
 await page.setViewport({ width: w, height: h });
+// THEME=dark|light node tools/tour.mjs ... -> simula preferência do sistema por modo escuro
+if (process.env.THEME) await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: process.env.THEME }]);
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
 await page.goto('file:///' + file.replace(/\\/g, '/'));
 await sleep(5000);

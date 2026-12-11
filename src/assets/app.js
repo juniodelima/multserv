@@ -26652,6 +26652,98 @@ function f4() {
   document.title = `${u4.sistema} · ${u4.empresa}`;
 }
 var $ = u4.colors;
+/* ---- Modo noturno ---- */
+var msLight = { ...u4.colors },
+  msDarkPal = {
+    brand: `#F5F5F7`,
+    brand2: `#D1D1D6`,
+    primary: `#F5F5F7`,
+    highlight: `#8E8E93`,
+    accent: `#C6F24E`,
+    ok: `#A3E635`,
+    warn: `#E5E5EA`,
+    bad: `#FF453A`,
+    bg: `#0B0B0C`,
+    ink: `#F5F5F7`,
+    muted: `#98989D`,
+    line: `#2C2C2E`,
+  };
+function msGetTheme() {
+  try {
+    return localStorage.getItem(`ms-theme`) || (matchMedia(`(prefers-color-scheme: dark)`).matches ? `dark` : `light`);
+  } catch {
+    return `light`;
+  }
+}
+function msSetTheme(e, t) {
+  let n = e === `dark`,
+    r = document.documentElement;
+  (Object.assign(u4.colors, n ? msDarkPal : msLight),
+    f4(),
+    r.classList.toggle(`ms-night`, n),
+    document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`, n ? `#0B0B0C` : `#F5F5F7`));
+  if (t)
+    try {
+      localStorage.setItem(`ms-theme`, e);
+    } catch {}
+  window.dispatchEvent(new CustomEvent(`ms-theme`, { detail: e }));
+}
+function msUseTheme() {
+  let [e, t] = (0, b.useState)(() => (document.documentElement.classList.contains(`ms-night`) ? `dark` : `light`));
+  return (
+    (0, b.useEffect)(() => {
+      let e = (e) => t(e.detail);
+      return (window.addEventListener(`ms-theme`, e), () => window.removeEventListener(`ms-theme`, e));
+    }, []),
+    e
+  );
+}
+function MsThemeToggle({ className: e }) {
+  let t = msUseTheme() === `dark`;
+  return (0, I.jsx)(`button`, {
+    type: `button`,
+    onClick: () => msSetTheme(t ? `light` : `dark`, !0),
+    'aria-label': t ? `Ativar modo claro` : `Ativar modo noturno`,
+    title: t ? `Modo claro` : `Modo noturno`,
+    className: U(
+      `grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white text-ink ring-1 ring-black/[0.06] shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow hover:shadow-[0_6px_18px_-8px_rgb(0_0_0/0.2)]`,
+      e,
+    ),
+    children: (0, I.jsx)(R, {
+      mode: `wait`,
+      initial: !1,
+      children: (0, I.jsx)(
+        z.svg,
+        {
+          viewBox: `0 0 24 24`,
+          width: 18,
+          height: 18,
+          fill: `none`,
+          stroke: `currentColor`,
+          strokeWidth: 1.8,
+          strokeLinecap: `round`,
+          strokeLinejoin: `round`,
+          initial: { rotate: -90, opacity: 0, scale: 0.6 },
+          animate: { rotate: 0, opacity: 1, scale: 1 },
+          exit: { rotate: 90, opacity: 0, scale: 0.6 },
+          transition: { duration: 0.25 },
+          'aria-hidden': `true`,
+          children: t
+            ? (0, I.jsxs)(I.Fragment, {
+                children: [
+                  (0, I.jsx)(`circle`, { cx: 12, cy: 12, r: 4 }),
+                  (0, I.jsx)(`path`, {
+                    d: `M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41`,
+                  }),
+                ],
+              })
+            : (0, I.jsx)(`path`, { d: `M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6z` }),
+        },
+        t ? `sun` : `moon`,
+      ),
+    }),
+  });
+}
 function p4({ nome: e, cor: t, size: n = 40, ring: r }) {
   return (0, I.jsxs)(`span`, {
     className: `relative grid shrink-0 place-items-center overflow-hidden rounded-full font-bold text-white ${r ? `ring-4 ring-white shadow-lg` : ``}`,
@@ -33834,7 +33926,7 @@ function I6({ parts: e, center: t, sub: n }) {
         role: `img`,
         'aria-label': `${t} ${n}`,
         children: [
-          (0, I.jsx)(`circle`, { cx: `70`, cy: `70`, r: 52, fill: `none`, stroke: `#F0F0F3`, strokeWidth: `10` }),
+          (0, I.jsx)(`circle`, { cx: `70`, cy: `70`, r: 52, fill: `none`, stroke: `var(--tint-2)`, strokeWidth: `10` }),
           e.map((e) => {
             let t = (e.value / r) * a,
               n = (0, I.jsx)(
@@ -33937,7 +34029,7 @@ function L6({ points: e, color: t = $.primary, height: n = 220, suffix: r = `` }
             `g`,
             {
               children: [
-                (0, I.jsx)(`line`, { x1: s.l, x2: a - s.r, y1: d(t), y2: d(t), stroke: `#E7E0CC` }),
+                (0, I.jsx)(`line`, { x1: s.l, x2: a - s.r, y1: d(t), y2: d(t), stroke: `var(--tint-3)` }),
                 (0, I.jsxs)(`text`, {
                   x: s.l - 6,
                   y: d(t) + 4,
@@ -33970,7 +34062,7 @@ function L6({ points: e, color: t = $.primary, height: n = 220, suffix: r = `` }
                   cx: u(i),
                   cy: d(e.value),
                   r: `4.5`,
-                  fill: `#fff`,
+                  fill: `var(--surface)`,
                   stroke: t,
                   strokeWidth: `2.5`,
                   children: (0, I.jsx)(`title`, { children: `${e.label}: ${e.value}${r}` }),
@@ -39725,7 +39817,7 @@ function MsHome() {
               parts: [
                 { v: m.Ativo, c: $.ink },
                 { v: m.Afastado, c: $.warn },
-                { v: m.Desligado, c: `#d2d2d7` },
+                { v: m.Desligado, c: `var(--tint-4)` },
               ],
             }),
           }),
@@ -40457,6 +40549,7 @@ function n8({ crumbs: e }) {
         (0, I.jsx)(`div`, { className: `lg:hidden`, children: (0, I.jsx)($b, { compact: !0 }) }),
         (0, I.jsx)(`div`, { className: `min-w-0 flex-1 overflow-x-auto no-scrollbar`, children: e }),
         (0, I.jsx)(t8, {}),
+        (0, I.jsx)(MsThemeToggle, {}),
         (0, I.jsx)(T4, {
           align: `right`,
           width: 360,
@@ -40708,7 +40801,7 @@ function r8({ items: e, active: t, collapsed: n, onToggle: r, onSelect: i, allow
                             className: U(
                               `relative flex min-h-10 w-full items-center gap-3 rounded-full text-left text-[14px] font-medium transition-colors`,
                               e ? `justify-center px-0` : `px-3`,
-                              s ? `text-white` : `text-ink/75 hover:bg-black/[0.04] hover:text-ink`,
+                              s ? `ms-on-ink` : `text-ink/75 hover:bg-black/[0.04] hover:text-ink`,
                               !o && `opacity-45`,
                             ),
                             children: [
@@ -41415,8 +41508,9 @@ function x8() {
     k1 = e.contracts.filter((e) => e.situacao === `Ativo`).length,
     k2 = e.employees.filter((e) => e.situacao === `Ativo`).length;
   return (0, I.jsxs)(`div`, {
-    className: `relative grid min-h-full overflow-hidden bg-[#f5f5f7] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`,
+    className: `relative grid min-h-full overflow-hidden bg-bg lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`,
     children: [
+      (0, I.jsx)(MsThemeToggle, { className: `absolute top-5 right-5 z-10` }),
       (0, I.jsx)(`span`, { className: `ms-orb -top-40 -left-40 size-[520px] bg-[#c6f24e]/45`, 'aria-hidden': `true` }),
       (0, I.jsx)(`span`, { className: `ms-orb -bottom-48 left-[30%] size-[520px] bg-[#ffb6d2]/40`, 'aria-hidden': `true` }),
       (0, I.jsxs)(`div`, {
@@ -41649,9 +41743,11 @@ function S8() {
   });
 }
 function C8() {
+  msUseTheme();
   return (0, I.jsx)(xv, { children: (0, I.jsx)(Dv, { children: (0, I.jsx)(ky, { children: (0, I.jsx)(S8, {}) }) }) });
 }
 f4();
+msSetTheme(msGetTheme());
 function w8() {
   for (let e of document.querySelectorAll(`table.grid-table tbody td:not([data-l])`)) {
     let t = e.closest(`table`)?.tHead?.rows[0],
