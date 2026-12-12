@@ -208,6 +208,31 @@
   table.grid-table tbody tr.selected {
     background: var(--tint-2);
   }
+  /* modo compacto: mais linhas por tela */
+  @media (width>=640px) {
+    html.ms-compact table.grid-table {
+      font-size: 13px;
+    }
+    html.ms-compact table.grid-table td {
+      padding: 5px 12px;
+    }
+    html.ms-compact table.grid-table th {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    html.ms-compact table.grid-table td :is(.size-8, .size-9, .size-10) {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  /* caixas de seleção */
+  .ms-check {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-ink);
+    cursor: pointer;
+    vertical-align: middle;
+  }
   @media (width<=639px) {
     table.grid-table tbody tr {
       border-bottom: 1px solid var(--row-line);

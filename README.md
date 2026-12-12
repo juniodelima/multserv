@@ -54,6 +54,10 @@ multserv/
 - Painel gerencial da Controladoria (`MsPainel`): anéis de saúde da operação (documentos em dia, ausências cobertas, pastas do mês e índice geral), 4 números do dia, evolução do quadro, situação dos documentos e ranking de pendências. A análise antiga com filtros (`Tb` com `embedded`) fica recolhida em "Análise detalhada".
 - Endereços por tela (`msRotaLer`/`msRotaUrl`): cada tela tem um link próprio (ex.: `#/colaboradores`, `#/inicio?c=ctr-1&m=2026-11`). O voltar/avançar do navegador e o F5 funcionam, e a aba mostra o nome da tela.
 - Atalhos: `Ctrl+K` ou `/` abre a busca; `?` abre a explicação da tela.
+- Filtros e abas das listas ficam no link (`msUseParam`): F5 e voltar mantêm a tela como estava.
+- Ações em lote nas tabelas de documentos (`MsLoteBar`, `MsLoteValidade`): selecionar, exportar só os escolhidos e atualizar a validade de vários de uma vez.
+- Tabelas compactas (menu da conta, classe `ms-compact` no html) e "Recentes" na busca (`msRecentes`).
+- Documento que vence hoje mostra só "Vence hoje" (`MsDocStatus`).
 - Balões explicativos por tela (`MsGuias` + `MsGuide`): aparecem na primeira visita a cada tela (por perfil), podem ser pulados e reabertos no botão "?" do topo ou em "Como usar esta tela" no menu da conta. Para desligar: "Desligar dicas automáticas" no mesmo menu. Alvos são seletores (`sel`) ou o começo do texto de um botão (`btn`).
 
 ## Como o sistema funciona

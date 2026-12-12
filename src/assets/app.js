@@ -24946,7 +24946,32 @@ var K = () => {
     return e;
   },
   jy = (0, b.createContext)(null);
+/* ---- Itens abertos recentemente (aparecem na busca) ---- */
+function msRecentes(e) {
+  let t = [];
+  try {
+    t = JSON.parse(localStorage.getItem(`ms-recentes`) || `[]`);
+  } catch {}
+  if (!e) return t;
+  t = [e, ...t.filter((t) => !(t.t === e.t && t.id === e.id))].slice(0, 8);
+  try {
+    localStorage.setItem(`ms-recentes`, JSON.stringify(t));
+  } catch {}
+  return t;
+}
 /* ---- Endereços (URL): voltar/avançar do navegador, F5 e links diretos ---- */
+// estado de filtro que também fica salvo no link da tela
+function msUseParam(e, t, n) {
+  let { setParams: r } = q(),
+    [i, a] = (0, b.useState)(t);
+  return [
+    i,
+    (t) => {
+      let o = typeof t == `function` ? t(i) : t;
+      (a(o), r({ [e]: n ? n(o) : o }));
+    },
+  ];
+}
 function msRotaLer(e) {
   try {
     let t = location.hash.replace(/^#\/?/, ``);
@@ -24955,21 +24980,28 @@ function msRotaLer(e) {
       i = new URLSearchParams(r || ``);
     if (n === `contratos`) n = `inicio`;
     if (!Fy[e] || !Ry(e, n)) return null;
-    let a = { secao: i.get(`s`) || `painel` };
+    let a = { secao: i.get(`s`) || `painel` },
+      pr = {};
+    for (let [e, t] of i) [`c`, `m`, `p`, `s`].includes(e) && n === `inicio` ? 0 : (pr[e] = t);
     return (
       n === `inicio` &&
         (i.get(`c`) && (a.contratoId = i.get(`c`)),
         i.get(`m`) && (a.mes = i.get(`m`)),
         i.get(`p`) && (a.colaboradorId = i.get(`p`))),
-      { view: n, drill: a }
+      { view: n, drill: a, params: pr }
     );
   } catch {
     return null;
   }
 }
-function msRotaUrl(e, t) {
-  if (e !== `inicio`) return `#/${e}`;
+function msRotaUrl(e, t, pr = {}) {
   let n = new URLSearchParams();
+  for (let [e, t] of Object.entries(pr))
+    (typeof t == `string` || typeof t == `number`) && t !== `` && n.set(e, String(t));
+  if (e !== `inicio`) {
+    let e2 = n.toString();
+    return `#/${e}${e2 ? `?${e2}` : ``}`;
+  }
   (t.contratoId && n.set(`c`, t.contratoId),
     t.mes && n.set(`m`, t.mes),
     t.colaboradorId && n.set(`p`, t.colaboradorId),
@@ -24977,23 +25009,30 @@ function msRotaUrl(e, t) {
   let r = n.toString();
   return `#/inicio${r ? `?${r}` : ``}`;
 }
-function My({ initialView: e, initialDrill: t, role: rl, children: n }) {
+function My({ initialView: e, initialDrill: t, initialParams: ip, role: rl, children: n }) {
   let [r, i] = (0, b.useState)(e === `contratos` ? `inicio` : e),
-    [a, o] = (0, b.useState)({}),
+    [a, o] = (0, b.useState)(ip ?? {}),
     [s, c] = (0, b.useState)(t ?? { secao: `painel` }),
-    prim = (0, b.useRef)(!0);
+    prim = (0, b.useRef)(!0),
+    ult = (0, b.useRef)(``);
   ((0, b.useEffect)(() => {
-    let e = msRotaUrl(r, s);
+    let e = msRotaUrl(r, s, a),
+      t = msRotaUrl(r, s);
     if (location.hash !== e)
       try {
-        prim.current ? history.replaceState(null, ``, e) : history.pushState(null, ``, e);
+        // mudar de tela empilha no histórico; mudar só filtro substitui
+        prim.current || ult.current === t ? history.replaceState(null, ``, e) : history.pushState(null, ``, e);
       } catch {}
-    prim.current = !1;
-  }, [r, s]),
+    ((prim.current = !1), (ult.current = t));
+  }, [r, s, a]),
+    (0, b.useEffect)(() => {
+      r === `inicio` &&
+        (s.colaboradorId ? msRecentes({ t: `p`, id: s.colaboradorId }) : s.contratoId && msRecentes({ t: `c`, id: s.contratoId }));
+    }, [r, s.contratoId, s.colaboradorId]),
     (0, b.useEffect)(() => {
       let e = () => {
         let e = msRotaLer(rl);
-        e && (i(e.view), c(e.drill), o({}), window.scrollTo({ top: 0 }));
+        e && (i(e.view), c(e.drill), o(e.params ?? {}), window.scrollTo({ top: 0 }));
       };
       return (window.addEventListener(`popstate`, e), () => window.removeEventListener(`popstate`, e));
     }, [rl]));
@@ -25011,6 +25050,7 @@ function My({ initialView: e, initialDrill: t, role: rl, children: n }) {
       view: r,
       setView: l,
       params: a,
+      setParams: (e) => o((t) => ({ ...t, ...e })),
       drill: s,
       openContract: (e) => {
         (u(), c({ contratoId: e, secao: `painel` }));
@@ -27572,10 +27612,33 @@ function D4({ docs: e, showOwner: t, dense: n }) {
       validade: (e) => e.validade,
       status: (e) => e.status,
     }),
-    { visible: h, pager: g } = m4(p, 50);
+    { visible: h, pager: g } = m4(p, 50),
+    [sel, setSel] = (0, b.useState)(() => new Set()),
+    [lote, setLote] = (0, b.useState)(!1);
+  (0, b.useEffect)(() => setSel(new Set()), [e]);
+  let selec = h.filter((e) => !t2(e)),
+    todos = selec.length > 0 && selec.every((e) => sel.has(e.id)),
+    marca = (e) =>
+      setSel((t) => {
+        let n = new Set(t);
+        return (n.has(e) ? n.delete(e) : n.add(e), n);
+      }),
+    escolhidos = e.filter((e) => sel.has(e.id));
   return e.length
     ? (0, I.jsxs)(I.Fragment, {
         children: [
+          (0, I.jsx)(MsLoteBar, {
+            docs: escolhidos,
+            podeEditar: f,
+            onValidade: () => setLote(!0),
+            onLimpar: () => setSel(new Set()),
+          }),
+          (0, I.jsx)(MsLoteValidade, {
+            open: lote,
+            docs: escolhidos,
+            onClose: () => setLote(!1),
+            onDone: () => (setLote(!1), setSel(new Set())),
+          }),
           (0, I.jsx)(`div`, {
             className: `scroll-x px-3 pb-3`,
             children: (0, I.jsxs)(`table`, {
@@ -27584,10 +27647,27 @@ function D4({ docs: e, showOwner: t, dense: n }) {
                 (0, I.jsx)(`thead`, {
                   children: (0, I.jsxs)(`tr`, {
                     children: [
+                      (0, I.jsx)(`th`, {
+                        className: `w-10`,
+                        'data-l': ` `,
+                        children: (0, I.jsx)(`input`, {
+                          type: `checkbox`,
+                          className: `ms-check`,
+                          'aria-label': `Selecionar todos desta página`,
+                          checked: todos,
+                          disabled: !selec.length,
+                          onChange: () =>
+                            setSel((e) => {
+                              let t = new Set(e);
+                              for (let e of selec) todos ? t.delete(e.id) : t.add(e.id);
+                              return t;
+                            }),
+                        }),
+                      }),
                       m(`doc`, `Documento`),
                       t && m(`titular`, `Titular`),
                       r && m(`comp`, `Competência`),
-                      m(`emissao`, `Data de Emissão`),
+                      m(`emissao`, `Emissão`),
                       m(`validade`, `Validade`),
                       m(`status`, `Status`),
                       (0, I.jsx)(`th`, { className: `text-center`, children: `Ações` }),
@@ -27604,6 +27684,7 @@ function D4({ docs: e, showOwner: t, dense: n }) {
                             onClick: () => d && u(e),
                             title: _2(i, e) ? `Documento ainda não lançado` : `Documento obrigatório ainda não enviado`,
                             children: [
+                              (0, I.jsx)(`td`, { 'data-l': ` ` }),
                               (0, I.jsxs)(`td`, {
                                 className: U(`font-medium`, n && `py-2`),
                                 children: [
@@ -27649,9 +27730,20 @@ function D4({ docs: e, showOwner: t, dense: n }) {
                       : (0, I.jsxs)(
                           `tr`,
                           {
-                            className: U(`cursor-pointer`, s?.doc.id === e.id && `selected`),
+                            className: U(`cursor-pointer`, (s?.doc.id === e.id || sel.has(e.id)) && `selected`),
                             onClick: () => c({ doc: e, tab: `dados` }),
                             children: [
+                              (0, I.jsx)(`td`, {
+                                'data-l': `Selecionar`,
+                                onClick: (e) => e.stopPropagation(),
+                                children: (0, I.jsx)(`input`, {
+                                  type: `checkbox`,
+                                  className: `ms-check`,
+                                  'aria-label': `Selecionar ${qy(i, e.tipoId)} de ${y4(i, e)}`,
+                                  checked: sel.has(e.id),
+                                  onChange: () => marca(e.id),
+                                }),
+                              }),
                               (0, I.jsx)(`td`, { className: U(`font-medium`, n && `py-2`), children: qy(i, e.tipoId) }),
                               t && (0, I.jsx)(`td`, { className: `text-muted`, children: y4(i, e) }),
                               r &&
@@ -27664,7 +27756,7 @@ function D4({ docs: e, showOwner: t, dense: n }) {
                                 className: `tabular-nums`,
                                 children: [B(e.validade), (0, I.jsx)(O4, { doc: e })],
                               }),
-                              (0, I.jsx)(`td`, { children: (0, I.jsx)(V2, { status: e.status }) }),
+                              (0, I.jsx)(`td`, { children: (0, I.jsx)(MsDocStatus, { doc: e }) }),
                               (0, I.jsx)(`td`, {
                                 onClick: (e) => e.stopPropagation(),
                                 children: (0, I.jsxs)(`div`, {
@@ -27750,10 +27842,21 @@ function D4({ docs: e, showOwner: t, dense: n }) {
         text: `Ajuste os filtros ou envie um novo documento.`,
       });
 }
+// "Vence hoje" substitui "Válido" quando a validade é hoje (evita status contraditório)
+function MsDocStatus({ doc: e }) {
+  let { db: t } = G(),
+    n = e.status === `valido` ? L2(t, e) : null;
+  return n && n.dias === 0
+    ? (0, I.jsxs)(`span`, {
+        className: `inline-flex items-center gap-1.5 font-medium text-bad`,
+        children: [(0, I.jsx)(Lg, { className: `size-[18px]`, strokeWidth: 2.2 }), `Vence hoje`],
+      })
+    : (0, I.jsx)(V2, { status: e.status });
+}
 function O4({ doc: e }) {
   let { db: t } = G(),
     n = L2(t, e);
-  return !n || n.nivel === `vencido`
+  return !n || n.nivel === `vencido` || (n.dias === 0 && e.status === `valido`)
     ? null
     : (0, I.jsx)(`span`, {
         className: `mt-0.5 block`,
@@ -35143,7 +35246,7 @@ function $6() {
     { params: t } = q(),
     n = H6(e),
     r = (Z6.includes(t.tab) ? t.tab : Z6.find((e) => n[e].length)) ?? `vencidos`,
-    [i, a] = (0, b.useState)(r),
+    [i, a] = msUseParam(`tab`, r),
     o = Z6.reduce((e, t) => e + n[t].length, 0);
   return (0, I.jsxs)(`div`, {
     className: `grid gap-4`,
@@ -35687,10 +35790,10 @@ function sb() {
   let { db: e } = G(),
     { can: t } = K(),
     { params: n } = q(),
-    [r, i] = (0, b.useState)(n.tab ?? `ferias`),
-    [a, o] = (0, b.useState)(n.contrato ?? `todos`),
-    [s, c] = (0, b.useState)(n.mes ?? `todos`),
-    [l, u] = (0, b.useState)(``),
+    [r, i] = msUseParam(`tab`, n.tab ?? `ferias`),
+    [a, o] = msUseParam(`contrato`, n.contrato ?? `todos`),
+    [s, c] = msUseParam(`mes`, n.mes ?? `todos`),
+    [l, u] = msUseParam(`q`, n.q ?? ``),
     [d, f] = (0, b.useState)(!1),
     p = nh(e.employees),
     m = (0, b.useMemo)(() => {
@@ -38299,11 +38402,11 @@ function Ab() {
   let { db: e } = G(),
     { can: t } = K(),
     { goTo: n, params: r } = q(),
-    [i, a] = (0, b.useState)(``),
-    [o, s] = (0, b.useState)(r.contrato ?? `todos`),
-    [c, l] = (0, b.useState)(r.situacao ?? `todos`),
-    [u, d] = (0, b.useState)(r.tipo ?? `todos`),
-    [f, p] = (0, b.useState)(r.pendencias === `1`),
+    [i, a] = msUseParam(`q`, r.q ?? ``),
+    [o, s] = msUseParam(`contrato`, r.contrato ?? `todos`),
+    [c, l] = msUseParam(`situacao`, r.situacao ?? `todos`),
+    [u, d] = msUseParam(`tipo`, r.tipo ?? `todos`),
+    [f, p] = msUseParam(`pendencias`, r.pendencias === `1` || r.pendencias === !0, (e) => (e ? `1` : ``)),
     [m, h] = (0, b.useState)(null),
     [g, _] = (0, b.useState)(null),
     v = () => ({
@@ -38966,7 +39069,7 @@ function Nb({ on: e, onChange: t, label: n, disabled: r }) {
 function Pb() {
   let { db: e } = G(),
     { params: t } = q(),
-    [n, r] = (0, b.useState)(t.janela ?? `30`),
+    [n, r] = msUseParam(`janela`, t.janela ?? `30`),
     i = H(),
     a = [...e.employeeDocuments, ...e.companyDocuments]
       .filter((e) => {
@@ -40147,6 +40250,155 @@ function MsHome() {
   });
 }
 
+/* ---- Ações em lote nos documentos ---- */
+function MsLoteBar({ docs: e, podeEditar: t, onValidade: n, onLimpar: r }) {
+  let { db: i } = G(),
+    { push: a } = Sv(),
+    o = () => {
+      let t = [
+        [`Documento`, `Titular`, `Emissão`, `Validade`, `Status`],
+        ...e.map((e) => [qy(i, e.tipoId), y4(i, e), B(e.emissao), B(e.validade), Ky[e.status] ?? e.status]),
+      ];
+      try {
+        let n = new Blob([`\ufeff` + q2(t)], { type: `text/csv;charset=utf-8` }),
+          r = URL.createObjectURL(n),
+          i = document.createElement(`a`);
+        ((i.href = r),
+          (i.download = `documentos-selecionados.csv`),
+          document.body.appendChild(i),
+          i.click(),
+          i.remove(),
+          setTimeout(() => URL.revokeObjectURL(r), 1e3),
+          a(`success`, `${e.length} documento(s) exportado(s).`));
+      } catch {
+        a(`error`, `Não foi possível exportar neste navegador.`);
+      }
+    };
+  return (0, H2.createPortal)(
+    (0, I.jsx)(R, {
+      children:
+        e.length > 0 &&
+        (0, I.jsxs)(z.div, {
+          role: `toolbar`,
+          'aria-label': `Ações com os documentos selecionados`,
+          initial: { opacity: 0, y: 20 },
+          animate: { opacity: 1, y: 0 },
+          exit: { opacity: 0, y: 20 },
+          transition: { duration: 0.22 },
+          className: `ms-on-ink fixed bottom-24 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink p-1.5 pl-5 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.5)] lg:bottom-6`,
+          children: [
+            (0, I.jsxs)(`span`, {
+              className: `mr-2 text-[13.5px] font-medium whitespace-nowrap tabular-nums`,
+              children: [e.length, e.length === 1 ? ` selecionado` : ` selecionados`],
+            }),
+            (0, I.jsxs)(`button`, {
+              type: `button`,
+              onClick: o,
+              className: `inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap hover:bg-white/10`,
+              children: [(0, I.jsx)(z_, { className: `size-4` }), (0, I.jsx)(`span`, { className: `hidden sm:inline`, children: `Exportar` })],
+            }),
+            t &&
+              (0, I.jsxs)(`button`, {
+                type: `button`,
+                onClick: n,
+                className: `inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--lime)] px-3.5 text-[13px] font-medium whitespace-nowrap text-[#1d1d1f]`,
+                children: [(0, I.jsx)(Lg, { className: `size-4` }), `Atualizar validade`],
+              }),
+            (0, I.jsx)(`button`, {
+              type: `button`,
+              onClick: r,
+              'aria-label': `Limpar seleção`,
+              title: `Limpar seleção`,
+              className: `grid size-9 place-items-center rounded-full hover:bg-white/10`,
+              children: (0, I.jsx)(yv, { className: `size-4` }),
+            }),
+          ],
+        }),
+    }),
+    document.body,
+  );
+}
+function MsLoteValidade({ open: e, docs: t, onClose: n, onDone: r }) {
+  let { db: i } = G(),
+    { exec: a, M: o } = t4(),
+    [s, c] = (0, b.useState)(`regra`),
+    [l, u] = (0, b.useState)(``),
+    d = (e) => {
+      let t = i.documentTypes.find((t) => t.id === e.tipoId);
+      return t?.validadeMeses ? Xm(H(), t.validadeMeses) : null;
+    },
+    f = t.map((e) => ({ d: e, v: s === `regra` ? d(e) : l || null })),
+    p = f.filter((e) => e.v).length,
+    m = () =>
+      a(
+        `Atualizou validade em lote`,
+        `${p} documento(s)`,
+        (e, t) => f.filter((e) => e.v).reduce((e, n) => o.updateValidity(e, t, n.d.id, n.v), e),
+        `Validade de ${p} documento(s) atualizada.`,
+      ) && r();
+  return (0, I.jsxs)(W2, {
+    open: e,
+    onClose: n,
+    title: `Atualizar validade de ${t.length} documento(s)`,
+    width: 520,
+    footer: (0, I.jsxs)(I.Fragment, {
+      children: [
+        (0, I.jsx)(`button`, { type: `button`, className: `btn btn-ghost`, onClick: n, children: `Cancelar` }),
+        (0, I.jsx)(`button`, {
+          type: `button`,
+          className: `btn btn-primary`,
+          disabled: !p,
+          onClick: m,
+          children: p ? `Atualizar ${p}` : `Nada a atualizar`,
+        }),
+      ],
+    }),
+    children: (0, I.jsxs)(`div`, {
+      className: `grid gap-3`,
+      children: [
+        [
+          [`regra`, `Pela regra de cada tipo`, `Hoje + o prazo de renovação do tipo de documento (ex.: ASO, 12 meses).`],
+          [`data`, `Mesma data para todos`, `Escolha uma data de validade única.`],
+        ].map(([e, t, n]) =>
+          (0, I.jsxs)(
+            `label`,
+            {
+              className: U(
+                `flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 ring-1 transition-colors`,
+                s === e ? `bg-[var(--tint-2)] ring-ink` : `ring-black/[0.08] hover:bg-[var(--tint-1)]`,
+              ),
+              children: [
+                (0, I.jsx)(`input`, { type: `radio`, name: `ms-lote`, className: `ms-check mt-0.5`, checked: s === e, onChange: () => c(e) }),
+                (0, I.jsxs)(`span`, {
+                  children: [
+                    (0, I.jsx)(`span`, { className: `block text-[14px] font-medium text-ink`, children: t }),
+                    (0, I.jsx)(`span`, { className: `block text-[12.5px] text-muted`, children: n }),
+                  ],
+                }),
+              ],
+            },
+            e,
+          ),
+        ),
+        s === `data` &&
+          (0, I.jsx)(`input`, {
+            type: `date`,
+            className: `input`,
+            value: l,
+            min: H(),
+            onChange: (e) => u(e.target.value),
+            'aria-label': `Nova validade`,
+          }),
+        s === `regra` &&
+          p < t.length &&
+          (0, I.jsxs)(`p`, {
+            className: `text-[12.5px] text-muted`,
+            children: [t.length - p, ` documento(s) não têm prazo de renovação no tipo e ficarão como estão.`],
+          }),
+      ],
+    }),
+  });
+}
 /* ---- Painel gerencial (Controladoria) ---- */
 var msEase = [0.25, 0.1, 0.25, 1];
 function msSmooth(p) {
@@ -41233,7 +41485,42 @@ function t8() {
           icon: e.icon,
           go: c(() => r(e.id)),
         }));
-    if (a.length < 2) return l.slice(0, 8);
+    if (a.length < 2) {
+      if (a) return l.slice(0, 8);
+      let rec = msRecentes()
+        .map((e) => {
+          if (e.t === `c` && t(`contracts.view`)) {
+            let t = n.contracts.find((t) => t.id === e.id);
+            return (
+              t && {
+                key: `rc-${t.id}`,
+                tipo: `Recente`,
+                titulo: `Contrato ${t.numero}`,
+                sub: `${t.objeto} · ${t.orgao}`,
+                icon: kg,
+                go: c(() => i({ contratoId: t.id })),
+              }
+            );
+          }
+          if (e.t === `p` && t(`employees.view`)) {
+            let t = n.employees.find((t) => t.id === e.id);
+            return (
+              t && {
+                key: `rp-${t.id}`,
+                tipo: `Recente`,
+                titulo: t.nome,
+                sub: `${t.cargo} · matrícula ${t.matricula}`,
+                icon: dv,
+                go: c(() => i({ contratoId: t.contratoId, mes: t.meses[t.meses.length - 1], colaboradorId: t.id })),
+              }
+            );
+          }
+          return null;
+        })
+        .filter(Boolean)
+        .slice(0, 5);
+      return [...rec, ...l.slice(0, rec.length ? 5 : 8)];
+    }
     let u = t(`contracts.view`)
       ? n.contracts
           .filter((e) => e8(`${e.numero} ${e.objeto} ${e.orgao}`).includes(a))
@@ -41264,7 +41551,7 @@ function t8() {
       ...u,
       ...l.slice(0, 4),
     ];
-  }, [s, n, e, t, r, i]);
+  }, [s, n, e, t, r, i, a]);
   return (0, I.jsxs)(I.Fragment, {
     children: [
       (0, I.jsxs)(`button`, {
@@ -41585,6 +41872,13 @@ function n8({ crumbs: e }) {
                     (e(), setTimeout(() => window.dispatchEvent(new Event(`ms-guia`)), 120));
                   },
                   children: `Como usar esta tela`,
+                }),
+                (0, I.jsx)(E4, {
+                  icon: G0,
+                  onClick: () => {
+                    (e(), msCompacto(!msCompacto()));
+                  },
+                  children: msCompacto() ? `Tabelas confortáveis` : `Tabelas compactas`,
                 }),
                 (0, I.jsx)(E4, {
                   icon: k_,
@@ -42755,6 +43049,14 @@ var msA = {
       ],
     },
   };
+function msCompacto(e) {
+  try {
+    if (e === void 0) return localStorage.getItem(`ms-densidade`) === `compacta`;
+    (e ? localStorage.setItem(`ms-densidade`, `compacta`) : localStorage.removeItem(`ms-densidade`),
+      document.documentElement.classList.toggle(`ms-compact`, !!e));
+  } catch {}
+  return !!e;
+}
 function msGuiaAuto(e) {
   try {
     if (e === void 0) return !localStorage.getItem(`ms-guia-off`);
@@ -43167,6 +43469,7 @@ function S8() {
               role: e.role,
               initialView: msRotaLer(e.role)?.view ?? Ly[e.role],
               initialDrill: msRotaLer(e.role)?.drill,
+              initialParams: msRotaLer(e.role)?.params,
               children: (0, I.jsx)(g8, { children: (0, I.jsx)(Ub, {}) }),
             }),
           },
@@ -43191,6 +43494,7 @@ function C8() {
 }
 f4();
 msSetTheme(msGetTheme());
+msCompacto(msCompacto());
 function w8() {
   for (let e of document.querySelectorAll(`table.grid-table tbody td:not([data-l])`)) {
     let t = e.closest(`table`)?.tHead?.rows[0],

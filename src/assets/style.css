@@ -1607,6 +1607,9 @@
   .p-3 {
     padding: calc(var(--spacing) * 3);
   }
+  .p-3\.5 {
+    padding: calc(var(--spacing) * 3.5);
+  }
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
@@ -2264,6 +2267,10 @@
     --tw-shadow: 0 12px 30px -10px var(--tw-shadow-color, rgb(0 0 0/0.5));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .shadow-\[0_20px_50px_-12px_rgb\(0_0_0\/0\.5\)\] {
+    --tw-shadow: 0 20px 50px -12px var(--tw-shadow-color, rgb(0 0 0/0.5));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .shadow-\[0_20px_50px_-12px_rgb\(0_0_0\/0\.25\)\] {
     --tw-shadow: 0 20px 50px -12px var(--tw-shadow-color, rgb(0 0 0/0.25));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2342,6 +2349,12 @@
     --tw-ring-color: color-mix(in srgb, #000 6%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--color-black) 6%, transparent);
+    }
+  }
+  .ring-black\/\[0\.08\] {
+    --tw-ring-color: color-mix(in srgb, #000 8%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--color-black) 8%, transparent);
     }
   }
   .ring-brand\/10 {
@@ -2575,6 +2588,14 @@
     @supports (color: color-mix(in lab, red, red)) {
       .hover\:bg-primary\/10:hover {
         background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+      }
+    }
+    .hover\:bg-white\/10:hover {
+      background-color: color-mix(in srgb, #fff 10%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-white\/10:hover {
+        background-color: color-mix(in oklab, var(--color-white) 10%, transparent);
       }
     }
     .hover\:bg-white\/20:hover {
@@ -3400,6 +3421,29 @@
   }
   table.grid-table tbody tr.selected {
     background: var(--tint-2);
+  }
+  @media (width>=640px) {
+    html.ms-compact table.grid-table {
+      font-size: 13px;
+    }
+    html.ms-compact table.grid-table td {
+      padding: 5px 12px;
+    }
+    html.ms-compact table.grid-table th {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    html.ms-compact table.grid-table td :is(.size-8, .size-9, .size-10) {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  .ms-check {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-ink);
+    cursor: pointer;
+    vertical-align: middle;
   }
   @media (width<=639px) {
     table.grid-table tbody tr {
