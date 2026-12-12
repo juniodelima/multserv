@@ -26754,7 +26754,7 @@ function MsThemeToggle({ className: e, hint: h }) {
     } catch {}
     // espera 0,9 s e, se o tour guiado estiver aberto, aguarda ele terminar
     let t = setInterval(() => {
-      if (document.querySelector(`.tour-mask`)) return;
+      if (document.querySelector(`.tour-mask`) || document.documentElement.dataset.msGuia) return;
       clearInterval(t);
       try {
         sessionStorage.setItem(`ms-theme-hint-seen`, `1`);
@@ -37461,7 +37461,7 @@ function Cb() {
   });
 }
 var wb = [`2026-06`, `2026-07`, `2026-08`, `2026-09`, `2026-10`, `2026-11`];
-function Tb() {
+function Tb({ embedded: em } = {}) {
   let { db: e } = G(),
     { goTo: t } = q(),
     n = e4(`ctrl`),
@@ -37566,6 +37566,9 @@ function Tb() {
   return (0, I.jsxs)(`div`, {
     className: `grid gap-4`,
     children: [
+      ...(em
+        ? []
+        : [
       (0, I.jsxs)(`div`, {
         className: `flex flex-wrap items-end justify-between gap-3`,
         children: [
@@ -37603,6 +37606,7 @@ function Tb() {
         className: `mt-4 text-[15px] font-medium tracking-tight text-ink`,
         children: `Análise do período filtrado`,
       }),
+        ]),
       (0, I.jsxs)(J, {
         className: `p-4`,
         children: [
@@ -39794,6 +39798,7 @@ function MsHome() {
             initial: { opacity: 0, y: 12 },
             animate: { opacity: 1, y: 0 },
             transition: { duration: 0.55, ease: [0.25, 0.1, 0.25, 1] },
+            'data-tour': `home-conformidade`,
             className: `ms-dark relative flex min-h-[380px] flex-col overflow-hidden rounded-[28px] p-6 md:col-span-2 md:row-span-2 xl:col-span-4`,
             children: [
               (0, I.jsxs)(`div`, {
@@ -39980,6 +39985,7 @@ function MsHome() {
             initial: { opacity: 0, y: 12 },
             animate: { opacity: 1, y: 0 },
             transition: { duration: 0.5, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] },
+            'data-tour': `home-prioridades`,
             className: `ms-lime relative flex flex-col overflow-hidden rounded-[28px] p-6 md:col-span-2 xl:col-span-5`,
             children: [
               (0, I.jsx)(`p`, { className: `text-[12.5px] text-ink/60`, children: `Prioridades de hoje` }),
@@ -40088,9 +40094,709 @@ function MsHome() {
   });
 }
 
+/* ---- Painel gerencial (Controladoria) ---- */
+var msEase = [0.25, 0.1, 0.25, 1];
+function msSmooth(p) {
+  if (p.length < 2) return ``;
+  let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    let a = p[i - 1] || p[i],
+      b1 = p[i],
+      c = p[i + 1],
+      f = p[i + 2] || c,
+      x1 = b1[0] + (c[0] - a[0]) / 6,
+      y1 = b1[1] + (c[1] - a[1]) / 6,
+      x2 = c[0] - (f[0] - b1[0]) / 6,
+      y2 = c[1] - (f[1] - b1[1]) / 6;
+    d += ` C${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`;
+  }
+  return d;
+}
+function MsSpark({ values: v }) {
+  if (!v || v.length < 2) return null;
+  let W = 240,
+    HT = 44,
+    mx = Math.max(...v),
+    mn = Math.min(...v),
+    rg = mx - mn || 1,
+    d = msSmooth(v.map((y, i) => [(i / (v.length - 1)) * W, HT - 4 - ((y - mn) / rg) * (HT - 8)]));
+  return (0, I.jsxs)(`svg`, {
+    viewBox: `0 0 ${W} ${HT}`,
+    preserveAspectRatio: `none`,
+    className: `h-11 w-full overflow-visible text-ink`,
+    'aria-hidden': `true`,
+    children: [
+      (0, I.jsx)(`clipPath`, {
+        id: `ms-spark-c`,
+        children: (0, I.jsx)(z.rect, { x: -4, y: -10, height: HT + 20, initial: { width: 0 }, animate: { width: W + 8 }, transition: { duration: 1.1, delay: 0.2, ease: msEase } }),
+      }),
+      (0, I.jsx)(`path`, {
+        d,
+        clipPath: `url(#ms-spark-c)`,
+        fill: `none`,
+        stroke: `currentColor`,
+        strokeWidth: 1.6,
+        strokeLinecap: `round`,
+        vectorEffect: `non-scaling-stroke`,
+      }),
+    ],
+  });
+}
+function MsArea({ points: e }) {
+  let [h, setH] = (0, b.useState)(null);
+  if (!e.length) return null;
+  let W = 600,
+    HT = 190,
+    vals = e.map((p) => p.value),
+    mx = Math.max(...vals, 1),
+    mn = Math.min(...vals),
+    lo = Math.max(0, mn - (mx - mn) * 0.8),
+    rg = mx - lo || 1,
+    pts = e.map((p, i) => [e.length > 1 ? (i / (e.length - 1)) * W : W / 2, 18 + (1 - (p.value - lo) / rg) * (HT - 36)]),
+    d = msSmooth(pts),
+    s = h ?? e.length - 1,
+    px = (pts[s][0] / W) * 100;
+  return (0, I.jsxs)(`div`, {
+    className: `relative select-none`,
+    children: [
+      (0, I.jsxs)(`svg`, {
+        viewBox: `0 0 ${W} ${HT}`,
+        preserveAspectRatio: `none`,
+        className: `block h-[190px] w-full`,
+        'aria-hidden': `true`,
+        children: [
+          (0, I.jsx)(`clipPath`, {
+            id: `ms-area-c`,
+            children: (0, I.jsx)(z.rect, { x: -4, y: -4, height: HT + 8, initial: { width: 0 }, animate: { width: W + 8 }, transition: { duration: 1.3, ease: msEase } }),
+          }),
+          (0, I.jsx)(`defs`, {
+            children: (0, I.jsxs)(`linearGradient`, {
+              id: `ms-area-g`,
+              x1: 0,
+              y1: 0,
+              x2: 0,
+              y2: 1,
+              children: [
+                (0, I.jsx)(`stop`, { offset: `0%`, style: { stopColor: `var(--lime)`, stopOpacity: 0.6 } }),
+                (0, I.jsx)(`stop`, { offset: `100%`, style: { stopColor: `var(--lime)`, stopOpacity: 0 } }),
+              ],
+            }),
+          }),
+          [0.25, 0.5, 0.75].map((f) =>
+            (0, I.jsx)(
+              `line`,
+              {
+                x1: 0,
+                x2: W,
+                y1: HT * f,
+                y2: HT * f,
+                stroke: `var(--tint-3)`,
+                strokeDasharray: `2 6`,
+                vectorEffect: `non-scaling-stroke`,
+              },
+              f,
+            ),
+          ),
+          pts.length > 1 &&
+            (0, I.jsx)(z.path, {
+              d: `${d} L${W},${HT} L0,${HT} Z`,
+              fill: `url(#ms-area-g)`,
+              initial: { opacity: 0 },
+              animate: { opacity: 1 },
+              transition: { duration: 0.9, delay: 0.4 },
+            }),
+          pts.length > 1 &&
+            (0, I.jsx)(`path`, {
+              d,
+              clipPath: `url(#ms-area-c)`,
+              fill: `none`,
+              stroke: `var(--color-ink)`,
+              strokeWidth: 1.8,
+              strokeLinecap: `round`,
+              vectorEffect: `non-scaling-stroke`,
+            }),
+          (0, I.jsx)(`line`, {
+            x1: pts[s][0],
+            x2: pts[s][0],
+            y1: pts[s][1],
+            y2: HT,
+            stroke: `var(--color-ink)`,
+            strokeOpacity: 0.25,
+            strokeDasharray: `3 4`,
+            vectorEffect: `non-scaling-stroke`,
+          }),
+        ],
+      }),
+      (0, I.jsx)(`span`, {
+        className: `pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--surface)] ring-2 ring-ink transition-all duration-200`,
+        style: { left: `${px}%`, top: pts[s][1] },
+      }),
+      (0, I.jsxs)(`span`, {
+        className: `ms-on-ink pointer-events-none absolute -translate-y-full rounded-full bg-ink px-3 py-1 text-[12px] font-medium whitespace-nowrap tabular-nums shadow-lg transition-all duration-200`,
+        style: {
+          left: `${px}%`,
+          top: pts[s][1] - 12,
+          transform: `translate(${px < 12 ? `-10%` : px > 88 ? `-90%` : `-50%`}, -100%)`,
+        },
+        children: [e[s].label, ` · `, U6(e[s].value)],
+      }),
+      (0, I.jsx)(`div`, {
+        className: `absolute inset-0 flex`,
+        onMouseLeave: () => setH(null),
+        children: e.map((p, i) =>
+          (0, I.jsx)(
+            `div`,
+            { className: `h-full flex-1`, onMouseEnter: () => setH(i), onClick: () => setH(i), title: `${p.label}: ${p.value}` },
+            i,
+          ),
+        ),
+      }),
+      (0, I.jsx)(`div`, {
+        className: `mt-2 flex justify-between text-[11.5px] text-muted`,
+        children: e.map((p, i) =>
+          (0, I.jsx)(
+            `span`,
+            {
+              className: U(`tabular-nums transition-colors`, i === s && `font-medium text-ink`, e.length > 8 && i % 2 && i !== s && `opacity-0 sm:opacity-100`),
+              children: p.label,
+            },
+            i,
+          ),
+        ),
+      }),
+    ],
+  });
+}
+function MsRings({ rings: e, center: t }) {
+  let S = 220,
+    m = S / 2;
+  return (0, I.jsxs)(`div`, {
+    className: `relative mx-auto grid size-[220px] shrink-0 place-items-center`,
+    children: [
+      (0, I.jsx)(`svg`, {
+        viewBox: `0 0 ${S} ${S}`,
+        className: `absolute inset-0 -rotate-90`,
+        'aria-hidden': `true`,
+        children: e.map((r, i) => {
+          let R0 = 100 - i * 20,
+            C = 2 * Math.PI * R0,
+            v = Math.max(0, Math.min(100, r.v));
+          return (0, I.jsxs)(
+            `g`,
+            {
+              children: [
+                (0, I.jsx)(`circle`, { cx: m, cy: m, r: R0, fill: `none`, stroke: r.c, strokeOpacity: 0.14, strokeWidth: 13 }),
+                (0, I.jsx)(z.circle, {
+                  cx: m,
+                  cy: m,
+                  r: R0,
+                  fill: `none`,
+                  stroke: r.c,
+                  strokeWidth: 13,
+                  strokeLinecap: `round`,
+                  strokeDasharray: C,
+                  initial: { strokeDashoffset: C },
+                  animate: { strokeDashoffset: C * (1 - v / 100) },
+                  transition: { duration: 1.3, delay: 0.2 + i * 0.15, ease: msEase },
+                }),
+              ],
+            },
+            i,
+          );
+        }),
+      }),
+      (0, I.jsxs)(`div`, {
+        className: `text-center`,
+        children: [
+          (0, I.jsxs)(`p`, {
+            className: `ms-num text-[40px]`,
+            children: [(0, I.jsx)(b3, { value: t }), (0, I.jsx)(`span`, { className: `text-[16px] text-white/50`, children: `%` })],
+          }),
+          (0, I.jsx)(`p`, { className: `mt-1 text-[11px] text-white/50`, children: `índice geral` }),
+        ],
+      }),
+    ],
+  });
+}
+function MsCard({ eyebrow: e, title: t, action: n, onAction: r, className: i, children: a, delay: o = 0, tour: s }) {
+  return (0, I.jsxs)(z.section, {
+    'data-tour': s,
+    initial: { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5, delay: o, ease: msEase },
+    className: U(`card flex flex-col p-6`, i),
+    children: [
+      (0, I.jsxs)(`div`, {
+        className: `flex items-start justify-between gap-3`,
+        children: [
+          (0, I.jsxs)(`div`, {
+            className: `min-w-0`,
+            children: [
+              (0, I.jsx)(`p`, { className: `ms-eyebrow`, children: e }),
+              t && (0, I.jsx)(`h2`, { className: `mt-0.5 text-[17px] font-medium tracking-tight text-ink`, children: t }),
+            ],
+          }),
+          n && r && (0, I.jsx)(`button`, { type: `button`, onClick: r, className: `link shrink-0`, children: n }),
+        ],
+      }),
+      a,
+    ],
+  });
+}
+function MsPainel() {
+  let { db: e } = G(),
+    { user: t, can: n } = K(),
+    { setView: r, goTo: i } = q(),
+    c = G6(e),
+    [aberto, setAberto] = (0, b.useState)(!1),
+    ref = (0, b.useRef)(null),
+    dados = (0, b.useMemo)(() => {
+      let p = H6(e, c.hoje),
+        meses = Sb(12).map((t) => ({ label: qm(t), value: e.employees.filter((e) => e.meses.includes(t)).length })),
+        // ignora meses quase vazios no começo e no fim (antes da carga do histórico)
+        mxm = Math.max(...meses.map((e) => e.value)),
+        a0 = meses.findIndex((e) => e.value > 0 && e.value >= mxm * 0.1),
+        a1 = meses.length - 1 - [...meses].reverse().findIndex((e) => e.value > 0 && e.value >= mxm * 0.1),
+        evol = a0 < 0 ? meses : meses.slice(a0, a1 + 1),
+        emp = new Map(e.employees.map((e) => [e.id, e])),
+        porC = new Map();
+      for (let d of [...p.vencidos, ...p.pendentes]) {
+        let k = `employeeId` in d ? emp.get(d.employeeId)?.contratoId : d.contratoId;
+        k && porC.set(k, (porC.get(k) ?? 0) + 1);
+      }
+      let rank = e.contracts
+          .filter((e) => porC.get(e.id))
+          .map((e) => ({ c: e, v: porC.get(e.id) }))
+          .sort((e, t) => t.v - e.v),
+        cat = new Map();
+      for (let d of [...e.employeeDocuments, ...e.companyDocuments]) {
+        if (d.status !== `pendente` && d.status !== `vencido` && d.status !== `analise`) continue;
+        let k = S2(e, d);
+        k && cat.set(k, (cat.get(k) ?? 0) + 1);
+      }
+      let sit = { Ativo: 0, Afastado: 0, Desligado: 0 };
+      for (let t of e.employees) sit[t.situacao] = (sit[t.situacao] ?? 0) + 1;
+      return {
+        p,
+        evol,
+        rank,
+        sit,
+        cats: _4
+          .map((e) => ({ f: e, v: cat.get(e.id) ?? 0 }))
+          .filter((e) => e.v)
+          .sort((e, t) => t.v - e.v),
+      };
+    }, [e, c.hoje]);
+  if (!t) return null;
+  let { p, evol, rank, sit, cats } = dados,
+    pode = (e) => {
+      let r = Ry(t.role, e);
+      return !!r && n(r.perm);
+    },
+    go = (e, t) => (pode(e) ? () => r(e, t) : void 0),
+    conf = Math.round(c.s.conformidade ?? 0),
+    aneis = [
+      { l: `Documentos em dia`, d: `documentos válidos sobre o total exigido`, v: conf, c: `#C6F24E` },
+      { l: `Ausências cobertas`, d: `dias de ausência com alguém no posto, no mês`, v: c.pctCobertura, c: `#FFFFFF` },
+      { l: `Pastas do mês`, d: `documentos de ${V(c.mesRef)} entregues`, v: c.ckPct, c: `#F7A1D0` },
+    ],
+    indice = Math.round(aneis.reduce((e, t) => e + t.v, 0) / aneis.length),
+    estado = indice >= 85 ? `Operação saudável` : indice >= 65 ? `Atenção a alguns pontos` : `Precisa de ação`,
+    ult = evol[evol.length - 1]?.value ?? 0,
+    pri = evol[0]?.value ?? 0,
+    delta = pri ? Math.round(((ult - pri) / pri) * 100) : 0,
+    docs = [
+      { l: `Válidos`, v: c.s.valido, c: `var(--color-ok)` },
+      { l: `Em análise`, v: c.s.analise, c: `#8E8E93` },
+      { l: `Pendentes`, v: c.s.pendente, c: `var(--color-ink)` },
+      { l: `Vencidos`, v: c.s.vencido, c: `var(--color-bad)` },
+    ],
+    totDocs = docs.reduce((e, t) => e + t.v, 0) || 1,
+    maxRank = rank[0]?.v || 1,
+    maxCat = cats[0]?.v || 1,
+    tom = (e) => ((e ?? 999) <= 60 ? $.bad : (e ?? 999) <= 120 ? $.warn : $.ok),
+    hoje = new Date().toLocaleDateString(`pt-BR`, { weekday: `long`, day: `numeric`, month: `long` }),
+    abrir = () => {
+      (setAberto(!0), setTimeout(() => ref.current?.scrollIntoView({ behavior: `smooth`, block: `start` }), 80));
+    };
+  return (0, I.jsxs)(`div`, {
+    className: `grid gap-5`,
+    children: [
+      (0, I.jsxs)(`div`, {
+        className: `flex flex-wrap items-end justify-between gap-4 pt-2`,
+        children: [
+          (0, I.jsxs)(z.div, {
+            initial: { opacity: 0, y: 10 },
+            animate: { opacity: 1, y: 0 },
+            transition: { duration: 0.5 },
+            children: [
+              (0, I.jsxs)(`p`, {
+                className: `ms-eyebrow mb-1 flex items-center gap-2`,
+                children: [
+                  (0, I.jsx)(`span`, { className: `first-letter:uppercase`, children: hoje }),
+                  (0, I.jsx)(`span`, { className: `size-1 rounded-full bg-[var(--tint-4)]` }),
+                  (0, I.jsxs)(`span`, {
+                    className: `inline-flex items-center gap-1`,
+                    children: [(0, I.jsx)(L0, { className: `size-3.5` }), `Somente consulta`],
+                  }),
+                ],
+              }),
+              (0, I.jsxs)(`h1`, {
+                className: `text-[34px] leading-[1.05] font-light tracking-[-0.045em] text-ink sm:text-[46px]`,
+                children: [`Painel `, (0, I.jsx)(`span`, { className: `font-medium`, children: `gerencial` })],
+              }),
+            ],
+          }),
+          (0, I.jsxs)(`button`, {
+            type: `button`,
+            className: `btn btn-primary min-h-11 pr-2 pl-5`,
+            onClick: abrir,
+            children: [
+              `Análise detalhada`,
+              (0, I.jsx)(`span`, {
+                className: `grid size-7 place-items-center rounded-full bg-[var(--lime)] text-[#1d1d1f]`,
+                children: (0, I.jsx)(Zg, { className: `size-4` }),
+              }),
+            ],
+          }),
+        ],
+      }),
+      (0, I.jsxs)(`div`, {
+        className: `grid gap-4 xl:grid-cols-12`,
+        children: [
+          (0, I.jsxs)(z.div, {
+            'data-tour': `painel-saude`,
+            initial: { opacity: 0, y: 12 },
+            animate: { opacity: 1, y: 0 },
+            transition: { duration: 0.55, ease: msEase },
+            className: `ms-dark relative flex flex-col overflow-hidden rounded-[28px] p-6 xl:col-span-5`,
+            children: [
+              (0, I.jsxs)(`div`, {
+                className: `flex items-start justify-between gap-3`,
+                children: [
+                  (0, I.jsxs)(`div`, {
+                    children: [
+                      (0, I.jsx)(`p`, { className: `text-[12.5px] text-white/55`, children: `Saúde da operação` }),
+                      (0, I.jsx)(`p`, { className: `mt-0.5 text-[17px] font-medium`, children: estado }),
+                    ],
+                  }),
+                  (0, I.jsxs)(`span`, {
+                    className: `inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] text-white/70`,
+                    children: [
+                      (0, I.jsx)(`span`, { className: `size-1.5 animate-pulse rounded-full bg-[var(--lime)]` }),
+                      `Ao vivo`,
+                    ],
+                  }),
+                ],
+              }),
+              (0, I.jsx)(`div`, { className: `my-6 flex flex-1 items-center justify-center`, children: (0, I.jsx)(MsRings, { rings: aneis, center: indice }) }),
+              (0, I.jsx)(`ul`, {
+                className: `grid grid-cols-3 gap-2`,
+                children: aneis.map((a) =>
+                  (0, I.jsxs)(
+                    `li`,
+                    {
+                      className: `rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/[0.06]`,
+                      title: a.d,
+                      children: [
+                        (0, I.jsxs)(`p`, {
+                          className: `flex items-center gap-1.5 text-[11.5px] leading-tight text-white/60`,
+                          children: [(0, I.jsx)(`span`, { className: `size-1.5 shrink-0 rounded-full`, style: { background: a.c } }), a.l],
+                        }),
+                        (0, I.jsxs)(`p`, {
+                          className: `ms-num mt-2 text-[24px]`,
+                          children: [a.v, (0, I.jsx)(`span`, { className: `text-[13px] text-white/45`, children: `%` })],
+                        }),
+                      ],
+                    },
+                    a.l,
+                  ),
+                ),
+              }),
+            ],
+          }),
+          (0, I.jsxs)(`div`, {
+            'data-tour': `painel-numeros`,
+            className: `grid gap-4 sm:grid-cols-2 xl:col-span-7`,
+            children: [
+              (0, I.jsx)(MsTile, {
+                eyebrow: `Colaboradores ativos`,
+                value: sit.Ativo,
+                sub: `${U6(sit.Afastado)} afastados · ${U6(sit.Desligado)} desligados`,
+                onClick: go(`colaboradores`, { situacao: `Ativo` }),
+                delay: 0.05,
+                children: (0, I.jsx)(MsSpark, { values: evol.map((e) => e.value) }),
+              }),
+              (0, I.jsx)(MsTile, {
+                eyebrow: `Contratos vigentes`,
+                value: c.ativos.length,
+                sub: c.vencem90 ? `${c.vencem90} vencem nos próximos 90 dias` : `Nenhum vence nos próximos 90 dias`,
+                onClick: go(`inicio`, { situacao: `Ativo` }),
+                delay: 0.1,
+                children: (0, I.jsx)(`div`, {
+                  className: `flex gap-1.5`,
+                  children: c.contratos.map(({ c: e, dl: t }) =>
+                    (0, I.jsx)(
+                      `span`,
+                      {
+                        className: `h-6 flex-1 rounded-full`,
+                        style: { background: tom(t.dias), opacity: 0.85, minWidth: 6 },
+                        title: `${e.numero} · ${t.label}`,
+                      },
+                      e.id,
+                    ),
+                  ),
+                }),
+              }),
+              (0, I.jsx)(MsTile, {
+                eyebrow: `Postos sem cobertura`,
+                value: p.semcobertura.length,
+                suffix: `hoje`,
+                sub: `${U6(c.ausentes.length)} pessoas fora do posto · ${U6(c.folguistasLivres)} folguistas livres`,
+                onClick: go(`coberturas`),
+                delay: 0.15,
+                children: (0, I.jsx)(MsBar, {
+                  parts: [
+                    { v: c.estados.coberto, c: $.ok },
+                    { v: c.estados.parcial, c: `var(--tint-4)` },
+                    { v: c.estados.descoberto, c: $.bad },
+                  ],
+                }),
+              }),
+              (0, I.jsx)(MsTile, {
+                eyebrow: `Documentos vencidos`,
+                value: p.vencidos.length,
+                sub: `${U6(p.avencer.length)} vencem nos próximos ${p.janela} dias`,
+                onClick: go(`pendencias`, { tab: `vencidos` }),
+                delay: 0.2,
+                children: (0, I.jsx)(MsBar, {
+                  parts: [
+                    { v: p.vencidos.length, c: $.bad },
+                    { v: p.avencer.length, c: `var(--color-ink)` },
+                  ],
+                }),
+              }),
+            ],
+          }),
+          (0, I.jsxs)(MsCard, {
+            tour: `painel-evolucao`,
+            eyebrow: `Quadro de pessoal`,
+            title: `Evolução nos últimos ${evol.length} meses`,
+            className: `xl:col-span-8`,
+            delay: 0.25,
+            children: [
+              (0, I.jsxs)(`div`, {
+                className: `mt-4 flex items-end gap-3`,
+                children: [
+                  (0, I.jsx)(`p`, { className: `ms-num text-[44px] text-ink`, children: (0, I.jsx)(b3, { value: ult }) }),
+                  (0, I.jsxs)(`span`, {
+                    className: U(
+                      `mb-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium tabular-nums`,
+                      delta >= 0 ? `bg-[var(--lime)] text-[#1d1d1f]` : `bg-bad/12 text-bad`,
+                    ),
+                    children: [delta >= 0 ? `▲ ` : `▼ `, Math.abs(delta), `%`],
+                  }),
+                  (0, I.jsxs)(`span`, {
+                    className: `mb-2 text-[12.5px] text-muted`,
+                    children: [`desde `, evol[0]?.label],
+                  }),
+                ],
+              }),
+              (0, I.jsx)(`div`, { className: `mt-4`, children: (0, I.jsx)(MsArea, { points: evol }) }),
+            ],
+          }),
+          (0, I.jsxs)(MsCard, {
+            tour: `painel-docs`,
+            eyebrow: `Documentos`,
+            title: `Situação de todos os documentos`,
+            className: `xl:col-span-4`,
+            delay: 0.3,
+            action: pode(`documentos`) ? `Abrir` : void 0,
+            onAction: () => r(`documentos`),
+            children: [
+              (0, I.jsxs)(`p`, {
+                className: `mt-4 flex items-baseline gap-2`,
+                children: [
+                  (0, I.jsx)(`span`, { className: `ms-num text-[44px] text-ink`, children: (0, I.jsx)(b3, { value: conf }) }),
+                  (0, I.jsx)(`span`, { className: `text-[14px] text-muted`, children: `% em conformidade` }),
+                ],
+              }),
+              (0, I.jsx)(`div`, { className: `mt-4`, children: (0, I.jsx)(MsBar, { parts: docs.map((e) => ({ v: e.v, c: e.c })) }) }),
+              (0, I.jsx)(`ul`, {
+                className: `mt-4 grid gap-0.5`,
+                children: docs.map((d) =>
+                  (0, I.jsxs)(
+                    `li`,
+                    {
+                      className: `flex items-center gap-3 border-b border-black/[0.05] py-2.5 text-[13.5px] last:border-0`,
+                      children: [
+                        (0, I.jsx)(`span`, { className: `size-2 shrink-0 rounded-full`, style: { background: d.c } }),
+                        (0, I.jsx)(`span`, { className: `flex-1 text-ink/80`, children: d.l }),
+                        (0, I.jsx)(`span`, { className: `font-medium text-ink tabular-nums`, children: U6(d.v) }),
+                        (0, I.jsxs)(`span`, {
+                          className: `w-10 text-right text-[12px] text-muted tabular-nums`,
+                          children: [Math.round((d.v / totDocs) * 100), `%`],
+                        }),
+                      ],
+                    },
+                    d.l,
+                  ),
+                ),
+              }),
+            ],
+          }),
+          (0, I.jsx)(MsCard, {
+            tour: `painel-ranking`,
+            eyebrow: `Onde estão as pendências`,
+            title: `Contratos com mais documentos em aberto`,
+            className: `xl:col-span-7`,
+            delay: 0.35,
+            action: pode(`pendencias`) ? `Ver pendências` : void 0,
+            onAction: () => r(`pendencias`, { tab: `pendentes` }),
+            children: (0, I.jsxs)(`ul`, {
+              className: `mt-4 grid`,
+              children: [
+                rank.slice(0, 5).map(({ c: e, v: t }, n) =>
+                  (0, I.jsx)(
+                    `li`,
+                    {
+                      children: (0, I.jsxs)(`button`, {
+                        type: `button`,
+                        disabled: !pode(`inicio`),
+                        onClick: () => i({ contratoId: e.id }),
+                        className: `group grid w-full grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-black/[0.05] py-3 text-left last:border-0 enabled:hover:opacity-75`,
+                        children: [
+                          (0, I.jsx)(`span`, { className: `text-[12px] text-muted tabular-nums`, children: String(n + 1).padStart(2, `0`) }),
+                          (0, I.jsxs)(`span`, {
+                            className: `min-w-0`,
+                            children: [
+                              (0, I.jsx)(`span`, { className: `block text-[14px] font-medium text-ink`, children: e.numero }),
+                              (0, I.jsx)(`span`, { className: `block truncate text-[12.5px] text-muted`, children: e.objeto }),
+                            ],
+                          }),
+                          (0, I.jsx)(`span`, { className: `ms-num text-[22px] text-ink`, children: U6(t) }),
+                          (0, I.jsx)(`span`, {
+                            className: `col-start-2 col-end-4 h-1 overflow-hidden rounded-full bg-[var(--tint-2)]`,
+                            children: (0, I.jsx)(z.span, {
+                              className: `block h-full rounded-full bg-ink`,
+                              initial: { width: 0 },
+                              animate: { width: `${(t / maxRank) * 100}%` },
+                              transition: { duration: 0.8, delay: 0.3 + n * 0.06, ease: msEase },
+                            }),
+                          }),
+                        ],
+                      }),
+                    },
+                    e.id,
+                  ),
+                ),
+                !rank.length &&
+                  (0, I.jsx)(`li`, { className: `py-3 text-[14px] text-muted`, children: `Nenhum contrato com pendências. Tudo em dia.` }),
+              ],
+            }),
+          }),
+          (0, I.jsx)(MsCard, {
+            eyebrow: `Por tipo de documento`,
+            title: `O que mais falta`,
+            className: `xl:col-span-5`,
+            delay: 0.4,
+            children: (0, I.jsxs)(`ul`, {
+              className: `mt-4 grid gap-3.5`,
+              children: [
+                cats.slice(0, 6).map(({ f: e, v: t }, n) =>
+                  (0, I.jsxs)(
+                    `li`,
+                    {
+                      children: [
+                        (0, I.jsxs)(`div`, {
+                          className: `flex items-baseline justify-between gap-3 text-[13.5px]`,
+                          children: [
+                            (0, I.jsxs)(`span`, {
+                              className: `min-w-0 truncate text-ink/85`,
+                              children: [
+                                (0, I.jsx)(`span`, {
+                                  className: `mr-2 rounded-full bg-[var(--tint-2)] px-1.5 py-0.5 text-[10.5px] font-medium text-muted`,
+                                  children: e.escopo === `empresa` ? `Empresa` : `Pessoa`,
+                                }),
+                                e.nome,
+                              ],
+                            }),
+                            (0, I.jsx)(`span`, { className: `font-medium text-ink tabular-nums`, children: U6(t) }),
+                          ],
+                        }),
+                        (0, I.jsx)(`div`, {
+                          className: `mt-1.5 h-1 overflow-hidden rounded-full bg-[var(--tint-2)]`,
+                          children: (0, I.jsx)(z.span, {
+                            className: `block h-full rounded-full bg-[var(--lime)]`,
+                            initial: { width: 0 },
+                            animate: { width: `${(t / maxCat) * 100}%` },
+                            transition: { duration: 0.8, delay: 0.35 + n * 0.06, ease: msEase },
+                          }),
+                        }),
+                      ],
+                    },
+                    e.id,
+                  ),
+                ),
+                !cats.length && (0, I.jsx)(`li`, { className: `text-[14px] text-muted`, children: `Nenhuma pendência documental.` }),
+              ],
+            }),
+          }),
+        ],
+      }),
+      (0, I.jsxs)(`div`, {
+        ref,
+        className: `scroll-mt-6`,
+        children: [
+          (0, I.jsxs)(`button`, {
+            type: `button`,
+            'data-tour': `painel-analise`,
+            onClick: () => setAberto(!aberto),
+            'aria-expanded': aberto,
+            className: `card card-hover flex w-full items-center gap-4 p-5 text-left`,
+            children: [
+              (0, I.jsx)(`span`, {
+                className: `grid size-11 shrink-0 place-items-center rounded-full bg-[var(--tint-2)] text-ink`,
+                children: (0, I.jsx)(y1, { className: `size-5`, strokeWidth: 1.7 }),
+              }),
+              (0, I.jsxs)(`span`, {
+                className: `min-w-0 flex-1`,
+                children: [
+                  (0, I.jsx)(`span`, { className: `block text-[16px] font-medium text-ink`, children: `Análise detalhada com filtros` }),
+                  (0, I.jsx)(`span`, {
+                    className: `block text-[13px] text-muted`,
+                    children: `Filtre por contrato, empresa, período, colaborador, tipo e situação do documento.`,
+                  }),
+                ],
+              }),
+              (0, I.jsx)(`span`, {
+                className: `grid size-9 shrink-0 place-items-center rounded-full bg-[var(--tint-2)] text-ink`,
+                children: (0, I.jsx)(Zg, { className: U(`size-4 transition-transform duration-300`, aberto && `rotate-180`) }),
+              }),
+            ],
+          }),
+          (0, I.jsx)(R, {
+            initial: !1,
+            children:
+              aberto &&
+              (0, I.jsx)(z.div, {
+                initial: { opacity: 0, y: -6 },
+                animate: { opacity: 1, y: 0 },
+                exit: { opacity: 0, y: -6 },
+                transition: { duration: 0.3, ease: msEase },
+                className: `mt-4`,
+                children: (0, I.jsx)(Tb, { embedded: !0 }),
+              }),
+          }),
+        ],
+      }),
+    ],
+  });
+}
+
 var Hb = {
   inicio: () => (0, I.jsx)(P6, {}),
-  painel: () => (0, I.jsx)(Tb, {}),
+  painel: () => (0, I.jsx)(MsPainel, {}),
   dashboard: () => (0, I.jsx)(MsHome, {}),
   pendencias: () => (0, I.jsx)($6, {}),
   rotinas: () => (0, I.jsx)(sb, {}),
@@ -40622,6 +41328,30 @@ function n8({ crumbs: e }) {
         (0, I.jsx)(`div`, { className: `lg:hidden`, children: (0, I.jsx)($b, { compact: !0 }) }),
         (0, I.jsx)(`div`, { className: `min-w-0 flex-1 overflow-x-auto no-scrollbar`, children: e }),
         (0, I.jsx)(t8, {}),
+        (0, I.jsx)(`button`, {
+          type: `button`,
+          'data-tour': `ajuda`,
+          onClick: () => window.dispatchEvent(new Event(`ms-guia`)),
+          'aria-label': `Como usar esta tela`,
+          title: `Como usar esta tela`,
+          className: U(`hidden size-10 shrink-0 place-items-center rounded-full text-ink sm:grid`, btn),
+          children: (0, I.jsxs)(`svg`, {
+            viewBox: `0 0 24 24`,
+            width: 18,
+            height: 18,
+            fill: `none`,
+            stroke: `currentColor`,
+            strokeWidth: 1.8,
+            strokeLinecap: `round`,
+            strokeLinejoin: `round`,
+            'aria-hidden': `true`,
+            children: [
+              (0, I.jsx)(`circle`, { cx: 12, cy: 12, r: 9.5 }),
+              (0, I.jsx)(`path`, { d: `M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4.1` }),
+              (0, I.jsx)(`path`, { d: `M12 17.6h.01`, strokeWidth: 2.4 }),
+            ],
+          }),
+        }),
         (0, I.jsx)(MsThemeToggle, { hint: !0 }),
         (0, I.jsx)(T4, {
           align: `right`,
@@ -40791,6 +41521,20 @@ function n8({ crumbs: e }) {
                     },
                     children: `Rever tour guiado`,
                   }),
+                (0, I.jsx)(E4, {
+                  icon: k_,
+                  onClick: () => {
+                    (e(), setTimeout(() => window.dispatchEvent(new Event(`ms-guia`)), 120));
+                  },
+                  children: `Como usar esta tela`,
+                }),
+                (0, I.jsx)(E4, {
+                  icon: k_,
+                  onClick: () => {
+                    (e(), msGuiaAuto(!msGuiaAuto()));
+                  },
+                  children: msGuiaAuto() ? `Desligar dicas automáticas` : `Ligar dicas automáticas`,
+                }),
                 (0, I.jsx)(E4, {
                   icon: t0,
                   onClick: () => {
@@ -41065,7 +41809,13 @@ var a8 = 6,
   };
 function l8(e = []) {
   for (let t of e) {
-    let e = [...document.querySelectorAll(t.sel)].find(c8);
+    let e = (
+      t.btn
+        ? [...document.querySelectorAll(`main button, main a, main [role=tab]`)].filter((e) =>
+            (e.textContent || ``).trim().startsWith(t.btn),
+          )
+        : [...document.querySelectorAll(t.sel)]
+    ).find(c8);
     if (e) return { el: e, target: t };
   }
   return null;
@@ -41106,7 +41856,7 @@ function d8({ step: e, index: t, total: n, onNext: r, onClose: i }) {
           ),
             c((e) => (e === a.target ? e : a.target)),
             u(!1));
-          let n = `${t}|${a.target.sel}`;
+          let n = `${t}|${a.target.sel ?? a.target.btn}`;
           _.current.chave !== n && (_.current = { chave: n, desde: performance.now(), ultima: 0 });
           let r = performance.now(),
             i = e.height > window.innerHeight * 0.6;
@@ -41478,6 +42228,539 @@ function h8() {
     onClose: () => u(o >= a.length - 1 ? `concluido` : `cancelado`),
   });
 }
+/* ---- Balões explicativos por tela ---- */
+var msA = {
+    menu: { sel: `.ms-side` },
+    menuM: { sel: `[data-tour="nav-menu"]` },
+    busca: { sel: `header button[aria-label^="Buscar"]` },
+    ajuda: { sel: `[data-tour="ajuda"]` },
+    tabela: { sel: `main table.grid-table` },
+    abas: { sel: `main [role=tablist]` },
+  },
+  msGuiaFim = `Sempre que tiver dúvida, clique no botão “?” no topo da tela (no celular, no menu com as suas iniciais) para ver esta explicação de novo.`,
+  msPassoMenu = {
+    titulo: `Menu de telas`,
+    texto: `Todas as funções do sistema ficam aqui, separadas por assunto. Clique em um grupo para abrir e na tela que você quer usar.`,
+    alvos: [msA.menu, { ...msA.menuM, text: `No celular, as telas ficam nesta barra. Toque em “Menu” para ver todas.` }],
+  },
+  msPassoBusca = {
+    titulo: `Busca rápida`,
+    texto: `Encontre qualquer contrato, colaborador ou tela digitando o nome ou o número. Atalho no teclado: Ctrl + K.`,
+    alvos: [msA.busca],
+  },
+  msPassoAjuda = {
+    titulo: `Ajuda em todas as telas`,
+    texto: `Este botão explica a tela em que você está, passo a passo. Use sempre que tiver dúvida.`,
+    alvos: [msA.ajuda],
+  },
+  msHomeGuia = {
+    titulo: `Bem-vindo à tela inicial`,
+    intro: `Aqui você vê, em poucos segundos, como está a operação e o que precisa da sua atenção hoje. Vamos conhecer cada parte?`,
+    passos: [
+      msPassoMenu,
+      msPassoBusca,
+      {
+        titulo: `Conformidade documental`,
+        texto: `O anel mostra quantos documentos estão em dia. Embaixo ficam os vencidos, os pendentes e os que vão vencer. Clique em um deles para ver a lista.`,
+        alvos: [{ sel: `[data-tour="home-conformidade"]` }],
+      },
+      {
+        titulo: `Pendências`,
+        texto: `Tudo o que está esperando uma ação, reunido num só lugar. O número verde é o total de itens em aberto.`,
+        alvos: [{ btn: `Ver pendências` }],
+      },
+      {
+        titulo: `Prioridades de hoje`,
+        texto: `Os assuntos mais urgentes do dia. Clique em um item para ir direto à lista e resolver.`,
+        alvos: [{ sel: `[data-tour="home-prioridades"]` }],
+      },
+      {
+        titulo: `Quadros clicáveis`,
+        texto: `Cada quadro resume um assunto. Clique na seta para abrir a lista completa que forma o número.`,
+        alvos: [{ btn: `Colaboradores ativos` }],
+      },
+      msPassoAjuda,
+    ],
+  },
+  MsGuias = {
+    dashboard: msHomeGuia,
+    visao: msHomeGuia,
+    painel: {
+      titulo: `Painel gerencial`,
+      intro: `O painel resume a saúde da operação em poucos blocos. Tudo aqui é somente consulta: clique em um número para ver os registros que formam ele.`,
+      passos: [
+        msPassoMenu,
+        {
+          titulo: `Saúde da operação`,
+          texto: `Três anéis, três medidas: documentos em dia (verde), ausências cobertas no mês (branco) e documentos mensais entregues (rosa). No centro fica a média. Quanto mais cheio o anel, melhor.`,
+          alvos: [{ sel: `[data-tour="painel-saude"]` }],
+        },
+        {
+          titulo: `Números do dia`,
+          texto: `Colaboradores, contratos, postos sem cobertura e documentos vencidos. Clique em um quadro para abrir a lista completa.`,
+          alvos: [{ sel: `[data-tour="painel-numeros"]` }],
+        },
+        {
+          titulo: `Evolução do quadro`,
+          texto: `Quantos colaboradores trabalharam em cada mês. Passe o mouse (ou toque) sobre o gráfico para ver o número de cada mês.`,
+          alvos: [{ sel: `[data-tour="painel-evolucao"]` }],
+        },
+        {
+          titulo: `Situação dos documentos`,
+          texto: `Todos os documentos divididos em válidos, em análise, pendentes e vencidos, com a porcentagem de cada um.`,
+          alvos: [{ sel: `[data-tour="painel-docs"]` }],
+        },
+        {
+          titulo: `Onde estão as pendências`,
+          texto: `Os contratos com mais documentos em aberto aparecem primeiro. Clique em um contrato para abrir a ficha dele.`,
+          alvos: [{ sel: `[data-tour="painel-ranking"]` }],
+        },
+        {
+          titulo: `Análise detalhada`,
+          texto: `Precisa de mais detalhe? Abra esta seção para filtrar por contrato, empresa, período, colaborador e tipo de documento.`,
+          alvos: [{ sel: `[data-tour="painel-analise"]` }],
+        },
+        msPassoAjuda,
+      ],
+    },
+    pendencias: {
+      titulo: `Pendências`,
+      intro: `Aqui ficam todas as tarefas em aberto: documentos vencidos ou pendentes, documentos do mês, postos sem cobertura, férias, contratos perto do fim e atestados.`,
+      passos: [
+        {
+          titulo: `Escolha a categoria`,
+          texto: `Cada cartão é um tipo de pendência, com a quantidade de itens. Clique em um cartão para ver a lista dele. Ícone verde quer dizer tudo em dia.`,
+          alvos: [msA.abas],
+        },
+        {
+          titulo: `Resolva pela lista`,
+          texto: `Cada linha mostra o item e o que precisa ser feito. Use o botão da linha para resolver ou para abrir o registro de origem.`,
+          alvos: [msA.tabela],
+        },
+        {
+          titulo: `Exportar`,
+          texto: `Baixe a lista em CSV para abrir no Excel ou enviar para alguém.`,
+          alvos: [{ btn: `Exportar CSV` }],
+        },
+      ],
+    },
+    inicio: {
+      titulo: `Contratos`,
+      intro: `Todos os contratos ficam aqui. É por eles que você chega às pastas de cada mês, aos colaboradores e aos documentos.`,
+      passos: [
+        {
+          titulo: `Cadastrar contrato`,
+          texto: `Clique para cadastrar um novo contrato. O formulário pede número, órgão, empresa, vigência e postos.`,
+          alvos: [{ btn: `Novo contrato` }],
+        },
+        {
+          titulo: `Buscar`,
+          texto: `Digite o número, o objeto, o órgão ou a empresa para achar um contrato.`,
+          alvos: [{ sel: `main input[placeholder^="Buscar por número"]` }],
+        },
+        {
+          titulo: `Filtrar e exibir`,
+          texto: `Mostre só os contratos ativos, suspensos ou encerrados, e escolha ver em cartões ou em tabela.`,
+          alvos: [{ sel: `main select` }],
+        },
+        {
+          titulo: `Abrir um contrato`,
+          texto: `Clique em um contrato para ver os dados, as pastas mensais, os colaboradores e os documentos dele.`,
+          alvos: [{ sel: `[data-tour="contract-item"]` }],
+        },
+      ],
+    },
+    contrato: {
+      titulo: `Ficha do contrato`,
+      intro: `Tudo o que pertence a este contrato fica organizado em abas.`,
+      passos: [
+        {
+          titulo: `Abas do contrato`,
+          texto: `Troque de aba para ver os dados, as pastas mensais e as demais informações do contrato.`,
+          alvos: [msA.abas],
+        },
+        {
+          titulo: `Pastas mensais`,
+          texto: `Cada mês tem uma pasta com quem trabalhou no contrato e os documentos daquele mês. Clique em uma pasta para abrir.`,
+          alvos: [{ sel: `[data-tour="month-default"]` }, { sel: `[data-tour="month-folder"]` }, { sel: `[data-tour="month-year"]` }],
+        },
+      ],
+    },
+    mes: {
+      titulo: `Pasta do mês`,
+      intro: `Esta pasta mostra quem trabalhou no contrato neste mês e os documentos do período.`,
+      passos: [
+        {
+          titulo: `Colaboradores do mês`,
+          texto: `Clique em um colaborador para abrir a ficha completa dele.`,
+          alvos: [{ sel: `[data-tour="month-employees"]` }],
+        },
+      ],
+    },
+    colaborador: {
+      titulo: `Ficha do colaborador`,
+      intro: `Todas as informações da pessoa: dados, documentos, férias, faltas, atestados, benefícios e histórico.`,
+      passos: [
+        {
+          titulo: `Seções da ficha`,
+          texto: `Troque de seção para consultar cada assunto do colaborador.`,
+          alvos: [{ sel: `main [role=tablist][aria-label="Seções do colaborador"]` }, msA.abas],
+        },
+        {
+          titulo: `Adicionar documento`,
+          texto: `Envie um documento do colaborador (RG, ASO, holerite...). Escolha o tipo, anexe o arquivo e informe a validade, se tiver.`,
+          alvos: [{ btn: `Adicionar documento` }],
+        },
+        {
+          titulo: `Registrar ocorrência`,
+          texto: `Lance férias, faltas, folgas, atestados ou movimentações deste colaborador.`,
+          alvos: [{ btn: `Registrar ocorrência` }],
+        },
+        {
+          titulo: `Editar cadastro`,
+          texto: `Corrija dados pessoais, cargo, posto ou situação do colaborador.`,
+          alvos: [{ btn: `Editar cadastro` }],
+        },
+        {
+          titulo: `Mais ações`,
+          texto: `As ações mais usadas ficam à vista. As outras, como consultar documentos, ficam em “Mais”.`,
+          alvos: [{ sel: `[data-tour="employee-more"]` }],
+        },
+      ],
+    },
+    empresas: {
+      titulo: `Empresas`,
+      intro: `Cadastro das empresas do grupo que assinam os contratos.`,
+      passos: [
+        {
+          titulo: `Cadastrar empresa`,
+          texto: `Abre o formulário com CNPJ, razão social e contatos da empresa.`,
+          alvos: [{ btn: `Nova empresa` }],
+        },
+        {
+          titulo: `Lista de empresas`,
+          texto: `Use os botões de cada linha para ver ou editar os dados da empresa.`,
+          alvos: [msA.tabela],
+        },
+      ],
+    },
+    colaboradores: {
+      titulo: `Colaboradores`,
+      intro: `Cadastro de todas as pessoas que trabalham nos contratos.`,
+      passos: [
+        {
+          titulo: `Cadastrar colaborador`,
+          texto: `Preencha os dados pessoais, o cargo e o contrato e posto em que a pessoa vai trabalhar.`,
+          alvos: [{ btn: `Novo colaborador` }],
+        },
+        {
+          titulo: `Registrar ocorrência`,
+          texto: `Lance férias, faltas, folgas, atestados ou movimentações de qualquer colaborador.`,
+          alvos: [{ btn: `Registrar ocorrência` }],
+        },
+        {
+          titulo: `Situação`,
+          texto: `Veja todos, só os ativos, os afastados ou os desligados.`,
+          alvos: [{ btn: `Todos` }],
+        },
+        {
+          titulo: `Buscar e filtrar`,
+          texto: `Digite nome, matrícula ou cargo. Ao lado, filtre por contrato ou por tipo (fixos e folguistas).`,
+          alvos: [{ sel: `main input[placeholder^="Nome, matrícula"]` }],
+        },
+        {
+          titulo: `Abrir a ficha`,
+          texto: `Clique no nome de um colaborador para ver a ficha completa.`,
+          alvos: [msA.tabela],
+        },
+      ],
+    },
+    coberturas: {
+      titulo: `Coberturas de posto`,
+      intro: `Mostra quem está fora do posto (férias, faltas, atestados) e quem está cobrindo. Um folguista nunca fica em dois lugares ao mesmo tempo.`,
+      passos: [
+        {
+          titulo: `Data de referência`,
+          texto: `Escolha o dia que você quer ver. Por padrão é hoje. Ao lado, filtre por contrato.`,
+          alvos: [{ sel: `main input[type=date]` }],
+        },
+        {
+          titulo: `Só o que falta`,
+          texto: `Use “Sem cobertura” para ver apenas os postos que ainda precisam de alguém.`,
+          alvos: [{ btn: `Sem cobertura` }],
+        },
+        {
+          titulo: `Definir cobertura`,
+          texto: `Clique para escolher quem vai cobrir o posto. O sistema mostra só os folguistas livres no período.`,
+          alvos: [{ btn: `Definir cobertura` }],
+        },
+      ],
+    },
+    rotinas: {
+      titulo: `Rotinas do DP`,
+      intro: `Férias, faltas e folgas, atestados e movimentações de todos os colaboradores, num só lugar.`,
+      passos: [
+        {
+          titulo: `Registrar ocorrência`,
+          texto: `Lance uma nova ocorrência: escolha o tipo, o colaborador e o período.`,
+          alvos: [{ btn: `Registrar ocorrência` }],
+        },
+        {
+          titulo: `Tipos de rotina`,
+          texto: `Cada aba mostra um tipo de registro. Clique para trocar.`,
+          alvos: [msA.abas],
+        },
+        {
+          titulo: `Filtros`,
+          texto: `Busque pelo nome ou matrícula e filtre por contrato e por mês.`,
+          alvos: [{ sel: `main input[placeholder^="Nome ou matrícula"]` }],
+        },
+        {
+          titulo: `Exportar`,
+          texto: `Baixe a lista filtrada em CSV para abrir no Excel.`,
+          alvos: [{ btn: `Exportar CSV` }],
+        },
+      ],
+    },
+    sindicatos: {
+      titulo: `Sindicatos e CCTs`,
+      intro: `Os sindicatos de cada contrato e as convenções coletivas (CCTs) de cada ano: pisos, benefícios, feriados e cláusulas.`,
+      passos: [
+        {
+          titulo: `Pontos de atenção`,
+          texto: `O sistema confere tudo sozinho e lista o que precisa de ajuste, como salário abaixo do piso. Clique em um item para ver os casos.`,
+          alvos: [{ btn: `Sindicatos sem CCT` }, { btn: `Contratos sem sindicato` }],
+        },
+        {
+          titulo: `Cadastrar sindicato`,
+          texto: `Cadastre um sindicato com CNPJ, categoria, região e data-base.`,
+          alvos: [{ btn: `Novo sindicato` }],
+        },
+        {
+          titulo: `Sindicatos e convenções`,
+          texto: `Clique em um sindicato para ver as CCTs e cadastrar a convenção do ano.`,
+          alvos: [msA.tabela],
+        },
+      ],
+    },
+    documentos: {
+      titulo: `Central de Documentos`,
+      intro: `Todos os documentos dos colaboradores e das empresas, organizados por contrato.`,
+      passos: [
+        {
+          titulo: `Alertas`,
+          texto: `Documentos vencidos ou perto de vencer aparecem aqui. Clique para ver todos.`,
+          alvos: [{ btn: `Ver todos` }],
+        },
+        {
+          titulo: `Encontre o contrato`,
+          texto: `Busque o contrato e clique nele para abrir as pastas de documentos.`,
+          alvos: [{ sel: `main input[placeholder^="Buscar entre"]` }],
+        },
+      ],
+    },
+    validades: {
+      titulo: `Vencimentos`,
+      intro: `Acompanhe a validade de todos os documentos e renove antes de vencer.`,
+      passos: [
+        {
+          titulo: `Escolha o prazo`,
+          texto: `Veja o que vence em 30 dias, em 90 dias, o que já venceu ou todos os documentos com validade.`,
+          alvos: [{ btn: `Vencem em 30 dias` }],
+        },
+        {
+          titulo: `Lista`,
+          texto: `Cada linha mostra o documento, o titular, a data de validade e quantos dias faltam.`,
+          alvos: [msA.tabela],
+        },
+      ],
+    },
+    tipos: {
+      titulo: `Tipos documentais`,
+      intro: `A lista de documentos que o sistema conhece, como RG, exame ASO e certidões.`,
+      passos: [
+        {
+          titulo: `Criar tipo`,
+          texto: `Defina o nome, se o documento é de pessoa ou de empresa e de quanto em quanto tempo ele vence.`,
+          alvos: [{ btn: `Novo tipo` }],
+        },
+        { titulo: `Tipos cadastrados`, texto: `Use os botões da linha para editar um tipo.`, alvos: [msA.tabela] },
+      ],
+    },
+    regras: {
+      titulo: `Regras de obrigatoriedade`,
+      intro: `Defina quais documentos são exigidos. A mudança vale na hora e altera os indicadores de todos os perfis.`,
+      passos: [
+        {
+          titulo: `Liga e desliga`,
+          texto: `Chave ligada (escura) quer dizer documento obrigatório. Embaixo do nome aparece de quanto em quanto tempo ele precisa ser renovado.`,
+          alvos: [{ sel: `main [role=switch]` }],
+        },
+      ],
+    },
+    relatorios: {
+      titulo: `Relatórios`,
+      intro: `Relatórios prontos para levar para o Excel ou para uma planilha.`,
+      passos: [
+        {
+          titulo: `Copiar relatório`,
+          texto: `Copia o relatório em CSV. Depois é só colar no Excel.`,
+          alvos: [{ btn: `Copiar CSV` }],
+        },
+        { titulo: `Prévia`, texto: `Confira aqui os dados antes de copiar.`, alvos: [msA.tabela] },
+      ],
+    },
+    usuarios: {
+      titulo: `Usuários`,
+      intro: `Quem pode entrar no sistema e com qual perfil.`,
+      passos: [
+        {
+          titulo: `Novo usuário`,
+          texto: `Cadastre o nome, o e-mail e o perfil de acesso (DP, Controladoria ou Administrador).`,
+          alvos: [{ btn: `Novo usuário` }],
+        },
+        { titulo: `Usuários cadastrados`, texto: `Edite ou desative um usuário pelos botões da linha.`, alvos: [msA.tabela] },
+      ],
+    },
+    perfis: {
+      titulo: `Perfis de acesso`,
+      intro: `Os três perfis do sistema (DP, Controladoria e Administrador) e o que cada um pode fazer. As permissões de cada perfil ficam na tela “Permissões”.`,
+      passos: [],
+    },
+    permissoes: {
+      titulo: `Permissões`,
+      intro: `Aqui você decide o que cada perfil pode ver e fazer.`,
+      passos: [
+        {
+          titulo: `Matriz de permissões`,
+          texto: `Marque para liberar e desmarque para bloquear uma função para o perfil. A mudança vale na hora.`,
+          alvos: [msA.tabela],
+        },
+      ],
+    },
+    configuracoes: {
+      titulo: `Configurações gerais`,
+      intro: `Ajustes que valem para todo o sistema.`,
+      passos: [
+        {
+          titulo: `Ajustes`,
+          texto: `Por exemplo: quantos dias antes do vencimento o alerta de documento aparece.`,
+          alvos: [{ sel: `main input[type=number]` }, { sel: `main input` }],
+        },
+        {
+          titulo: `Salvar`,
+          texto: `Depois de mudar, clique em salvar para aplicar.`,
+          alvos: [{ btn: `Salvar configurações` }],
+        },
+        {
+          titulo: `Restaurar dados`,
+          texto: `Volta o sistema para os dados de exemplo. Cuidado: apaga tudo o que foi alterado.`,
+          alvos: [{ btn: `Restaurar dados` }],
+        },
+      ],
+    },
+    auditoria: {
+      titulo: `Auditoria`,
+      intro: `Registro de tudo o que foi feito no sistema: quem fez, o que fez e quando.`,
+      passos: [
+        {
+          titulo: `Buscar`,
+          texto: `Procure por usuário, ação ou alvo. Ao lado, filtre pelo resultado, por exemplo os acessos negados.`,
+          alvos: [{ sel: `main input[placeholder^="Buscar usuário"]` }],
+        },
+        { titulo: `Registros`, texto: `Cada linha é uma ação, da mais recente para a mais antiga.`, alvos: [msA.tabela] },
+        { titulo: `Exportar`, texto: `Baixe os registros em CSV.`, alvos: [{ btn: `Exportar CSV` }] },
+      ],
+    },
+  };
+function msGuiaAuto(e) {
+  try {
+    if (e === void 0) return !localStorage.getItem(`ms-guia-off`);
+    e ? localStorage.removeItem(`ms-guia-off`) : localStorage.setItem(`ms-guia-off`, `1`);
+  } catch {}
+  return !0;
+}
+function msGuiaChave(e, t) {
+  return e === `inicio`
+    ? t.colaboradorId
+      ? `colaborador`
+      : t.mes
+        ? `mes`
+        : t.contratoId
+          ? `contrato`
+          : `inicio`
+    : e;
+}
+function msGuiaPassos(e) {
+  let t = MsGuias[e];
+  if (!t) return null;
+  let n = t.passos
+    .filter((e) => !e.alvos || l8(e.alvos))
+    .map((e, t) => ({ id: `p${t}`, title: e.titulo, text: e.texto, targets: e.alvos, primary: `Próximo`, secondary: `Pular` }));
+  return [
+    {
+      id: `intro`,
+      title: t.titulo,
+      text: t.intro,
+      primary: n.length ? `Mostrar como funciona` : `Entendi`,
+      secondary: n.length ? `Agora não` : void 0,
+    },
+    ...n,
+    ...(n.length ? [{ id: `fim`, title: `Pronto!`, text: msGuiaFim, primary: `Concluir` }] : []),
+  ];
+}
+function MsGuide() {
+  let { user: e } = K(),
+    { view: t, drill: n } = q(),
+    r = msGuiaChave(t, n),
+    [i, a] = (0, b.useState)(null),
+    o = (0, b.useRef)(r);
+  o.current = r;
+  let s = (0, b.useCallback)(() => {
+    (delete document.documentElement.dataset.msGuia, a(null));
+  }, []);
+  (0, b.useEffect)(() => {
+    if ((a(null), delete document.documentElement.dataset.msGuia, !e || !MsGuias[r])) return;
+    let t = `ms-guia-${e.role}-${r}`;
+    try {
+      if (localStorage.getItem(`ms-guia-off`) || localStorage.getItem(t)) return;
+    } catch {
+      return;
+    }
+    document.documentElement.dataset.msGuia = `1`;
+    let n = Date.now(),
+      i = setInterval(() => {
+        if (Date.now() - n < 1300 || document.querySelector(`.tour-mask`)) return;
+        clearInterval(i);
+        let o = msGuiaPassos(r);
+        if (!o) return void delete document.documentElement.dataset.msGuia;
+        try {
+          localStorage.setItem(t, `1`);
+        } catch {}
+        a({ k: `${r}-${n}`, s: o, i: 0 });
+      }, 350);
+    return () => clearInterval(i);
+  }, [r, e?.id]);
+  (0, b.useEffect)(() => {
+    let e = () => {
+      let e = msGuiaPassos(o.current);
+      e && (document.querySelector(`.tour-mask`) || a({ k: `${o.current}-${Date.now()}`, s: e, i: 0 }));
+    };
+    return (window.addEventListener(`ms-guia`, e), () => window.removeEventListener(`ms-guia`, e));
+  }, []);
+  if (!e || !i) return null;
+  return (0, I.jsx)(
+    d8,
+    {
+      step: i.s[i.i],
+      index: i.i,
+      total: i.s.length,
+      onNext: () => (i.i >= i.s.length - 1 ? s() : a({ ...i, i: i.i + 1 })),
+      onClose: s,
+    },
+    i.k,
+  );
+}
 function g8({ children: e }) {
   let { user: t, can: n } = K(),
     { setDb: r } = G(),
@@ -41554,6 +42837,7 @@ function g8({ children: e }) {
         ],
       }),
       (0, I.jsx)(Wb, { fallback: null, children: (0, I.jsx)(h8, {}) }),
+      (0, I.jsx)(Wb, { fallback: null, children: (0, I.jsx)(MsGuide, {}) }),
     ],
   });
 }

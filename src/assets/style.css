@@ -51,6 +51,7 @@
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-spin: spin 1s linear infinite;
+    --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --blur-sm: 8px;
     --blur-md: 12px;
     --blur-xl: 24px;
@@ -451,6 +452,12 @@
   .col-11 {
     grid-column: 11;
   }
+  .col-start-2 {
+    grid-column-start: 2;
+  }
+  .col-end-4 {
+    grid-column-end: 4;
+  }
   .container {
     width: 100%;
     @media (width >= 40rem) {
@@ -538,6 +545,9 @@
   .mr-1 {
     margin-right: var(--spacing);
   }
+  .mr-2 {
+    margin-right: calc(var(--spacing) * 2);
+  }
   .mr-4 {
     margin-right: calc(var(--spacing) * 4);
   }
@@ -546,6 +556,9 @@
   }
   .mb-1 {
     margin-bottom: var(--spacing);
+  }
+  .mb-1\.5 {
+    margin-bottom: calc(var(--spacing) * 1.5);
   }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
@@ -612,6 +625,10 @@
   }
   .table {
     display: table;
+  }
+  .size-1 {
+    width: var(--spacing);
+    height: var(--spacing);
   }
   .size-1\.5 {
     width: calc(var(--spacing) * 1.5);
@@ -697,6 +714,10 @@
     width: 188px;
     height: 188px;
   }
+  .size-\[220px\] {
+    width: 220px;
+    height: 220px;
+  }
   .size-\[520px\] {
     width: 520px;
     height: 520px;
@@ -707,6 +728,9 @@
   }
   .h-0\.5 {
     height: calc(var(--spacing) * 0.5);
+  }
+  .h-1 {
+    height: var(--spacing);
   }
   .h-1\.5 {
     height: calc(var(--spacing) * 1.5);
@@ -726,6 +750,9 @@
   .h-10 {
     height: calc(var(--spacing) * 10);
   }
+  .h-11 {
+    height: calc(var(--spacing) * 11);
+  }
   .h-28 {
     height: calc(var(--spacing) * 28);
   }
@@ -734,6 +761,9 @@
   }
   .h-64 {
     height: calc(var(--spacing) * 64);
+  }
+  .h-\[190px\] {
+    height: 190px;
   }
   .h-\[350px\] {
     height: 350px;
@@ -949,6 +979,10 @@
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
+  .-translate-y-full {
+    --tw-translate-y: -100%;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
   .-rotate-90 {
     rotate: calc(90deg * -1);
   }
@@ -964,6 +998,9 @@
   .transform {
     transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
+  .animate-pulse {
+    animation: var(--animate-pulse);
+  }
   .animate-spin {
     animation: var(--animate-spin);
   }
@@ -976,6 +1013,9 @@
   .resize {
     resize: both;
   }
+  .scroll-mt-6 {
+    scroll-margin-top: calc(var(--spacing) * 6);
+  }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
@@ -984,6 +1024,9 @@
   }
   .grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-cols-\[22px_minmax\(0\,1fr\)_auto\] {
+    grid-template-columns: 22px minmax(0,1fr) auto;
   }
   .grid-cols-\[92px_minmax\(0\,1fr\)\] {
     grid-template-columns: 92px minmax(0,1fr);
@@ -1051,6 +1094,9 @@
   .gap-3 {
     gap: calc(var(--spacing) * 3);
   }
+  .gap-3\.5 {
+    gap: calc(var(--spacing) * 3.5);
+  }
   .gap-4 {
     gap: calc(var(--spacing) * 4);
   }
@@ -1109,6 +1155,9 @@
   }
   .overflow-hidden {
     overflow: hidden;
+  }
+  .overflow-visible {
+    overflow: visible;
   }
   .overflow-x-auto {
     overflow-x: auto;
@@ -1288,6 +1337,9 @@
   .bg-\[var\(--lime\)\] {
     background-color: var(--lime);
   }
+  .bg-\[var\(--surface\)\] {
+    background-color: var(--surface);
+  }
   .bg-\[var\(--tint-1\)\] {
     background-color: var(--tint-1);
   }
@@ -1302,6 +1354,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--tint-3) 70%, transparent);
     }
+  }
+  .bg-\[var\(--tint-4\)\] {
+    background-color: var(--tint-4);
   }
   .bg-accent {
     background-color: var(--color-accent);
@@ -1825,6 +1880,12 @@
   .text-\[34px\] {
     font-size: 34px;
   }
+  .text-\[40px\] {
+    font-size: 40px;
+  }
+  .text-\[44px\] {
+    font-size: 44px;
+  }
   .text-\[48px\] {
     font-size: 48px;
   }
@@ -1918,6 +1979,9 @@
   }
   .whitespace-nowrap {
     white-space: nowrap;
+  }
+  .text-\[\#1d1d1f\] {
+    color: #1d1d1f;
   }
   .text-\[\#B42318\] {
     color: #B42318;
@@ -2111,6 +2175,12 @@
   .text-white {
     color: var(--color-white);
   }
+  .text-white\/45 {
+    color: color-mix(in srgb, #fff 45%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-white) 45%, transparent);
+    }
+  }
   .text-white\/50 {
     color: color-mix(in srgb, #fff 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -2129,6 +2199,12 @@
       color: color-mix(in oklab, var(--color-white) 60%, transparent);
     }
   }
+  .text-white\/70 {
+    color: color-mix(in srgb, #fff 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-white) 70%, transparent);
+    }
+  }
   .uppercase {
     text-transform: uppercase;
   }
@@ -2138,6 +2214,9 @@
   }
   .accent-\[var\(--color-primary\)\] {
     accent-color: var(--color-primary);
+  }
+  .opacity-0 {
+    opacity: 0%;
   }
   .opacity-25 {
     opacity: 25%;
@@ -2565,6 +2644,9 @@
     .enabled\:hover\:opacity-70:enabled:hover {
       opacity: 70%;
     }
+    .enabled\:hover\:opacity-75:enabled:hover {
+      opacity: 75%;
+    }
   }
   .disabled\:text-ink:disabled {
     color: var(--color-ink);
@@ -2601,6 +2683,9 @@
     }
     .sm\:flex {
       display: flex;
+    }
+    .sm\:grid {
+      display: grid;
     }
     .sm\:inline {
       display: inline;
@@ -2713,6 +2798,9 @@
     .sm\:text-\[46px\] {
       font-size: 46px;
     }
+    .sm\:opacity-100 {
+      opacity: 100%;
+    }
   }
   @media (width >= 48rem) {
     .md\:col-span-2 {
@@ -2793,6 +2881,9 @@
     }
     .xl\:col-span-7 {
       grid-column: span 7 / span 7;
+    }
+    .xl\:col-span-8 {
+      grid-column: span 8 / span 8;
     }
     .xl\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3803,6 +3894,11 @@ html.ms-night {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
   }
 }
 @layer properties {

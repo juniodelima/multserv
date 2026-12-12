@@ -1,0 +1,23 @@
+// Executa JS na página logada. Uso: node tools/eval.mjs <perfil> <arquivo.js> [w] [h] [shot.png]
+import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
+import path from 'node:path';
+const [perfil, script, w = 1440, h = 900, shot] = process.argv.slice(2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const page = await browser.newPage();
+await page.setViewport({ width: +w, height: +h });
+if (process.env.THEME) await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: process.env.THEME }]);
+if (!process.env.GUIA) await page.evaluateOnNewDocument(() => { localStorage.setItem('ms-guia-off', '1'); localStorage.setItem('ms-theme-hint-off', '1'); });
+const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+await page.goto('file:///' + path.resolve('dist/MULTSERV-sistema-completo.html').replace(/\\/g, '/'));
+await sleep(3000);
+await page.evaluate((p) => [...document.querySelectorAll('button')].find((e) => e.innerText.includes(p))?.click(), perfil);
+await sleep(300);
+await page.evaluate(() => [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'Continuar')?.click());
+await sleep(2500);
+const fn = new Function('page', 'sleep', 'shot', `return (async () => { ${fs.readFileSync(script, 'utf8')} })()`);
+const r = await fn(page, sleep, shot);
+if (r !== undefined) console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1));
+if (errs.length) console.log('ERROS:', errs);
+await browser.close();

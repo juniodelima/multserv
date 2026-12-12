@@ -11,6 +11,8 @@ const page = await browser.newPage();
 await page.setViewport({ width: w, height: h });
 // THEME=dark|light node tools/tour.mjs ... -> simula preferência do sistema por modo escuro
 if (process.env.THEME) await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: process.env.THEME }]);
+// GUIA=1 mantém os balões explicativos por tela; sem isso eles ficam desligados nas fotos
+if (!process.env.GUIA) await page.evaluateOnNewDocument(() => localStorage.setItem('ms-guia-off', '1'));
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
 await page.goto('file:///' + file.replace(/\\/g, '/'));
 await sleep(5000);

@@ -25,7 +25,8 @@ multserv/
 ├─ tools/
 │  ├─ split.mjs                    # HTML único -> src/
 │  ├─ build.mjs                    # src/ -> dist/ (HTML único)
-│  ├─ tour.mjs                     # entra num perfil e fotografa todas as telas
+│  ├─ tour.mjs                     # entra num perfil e fotografa todas as telas (GUIA=1 mantém os balões)
+│  ├─ eval.mjs                     # entra num perfil e roda um script de teste na página
 │  └─ check-ui.mjs                 # fotografa um modal e a busca (Ctrl+K)
 └─ package.json
 ```
@@ -50,6 +51,8 @@ multserv/
 - Paleta em `u4.colors` no `app.js` (aplicada em tempo de execução); raios/pesos em `src/styles/main.css`.
 - Layout: menu lateral flutuante à esquerda (grupo ativo aberto, demais recolhidos), cabeçalho claro com busca, notificações e conta; no celular, barra inferior flutuante.
 - Painel inicial (`MsHome` no `app.js`) usado por Administrador e DP: saudação, atalhos, conformidade, 4 indicadores, prioridades do dia e próximos vencimentos.
+- Painel gerencial da Controladoria (`MsPainel`): anéis de saúde da operação (documentos em dia, ausências cobertas, pastas do mês e índice geral), 4 números do dia, evolução do quadro, situação dos documentos e ranking de pendências. A análise antiga com filtros (`Tb` com `embedded`) fica recolhida em "Análise detalhada".
+- Balões explicativos por tela (`MsGuias` + `MsGuide`): aparecem na primeira visita a cada tela (por perfil), podem ser pulados e reabertos no botão "?" do topo ou em "Como usar esta tela" no menu da conta. Para desligar: "Desligar dicas automáticas" no mesmo menu. Alvos são seletores (`sel`) ou o começo do texto de um botão (`btn`).
 
 ## Como o sistema funciona
 
@@ -82,6 +85,8 @@ multserv/
 | ~24.304 | provedor da base de dados (`Ov`): carga, salvamento e reset |
 | ~25.000 | definição do menu (`Py`): ids, rótulos, ícones, permissões |
 | busca `function MsHome` | painel inicial novo |
+| busca `function MsPainel` | painel gerencial da Controladoria |
+| busca `MsGuias = {` | textos e alvos dos balões de cada tela |
 | busca `function g8` / `n8` / `r8` / `x8` | layout, cabeçalho, menu lateral, login |
 | 25.700 – fim | componentes e telas do app |
 
