@@ -24926,6 +24926,9 @@ function Ay({ children: e }) {
         (Hh.set(`gcd-last-${e}`, o), Hh.set(Ey, s, `session`), i(s), n((e) => Jv(e, r, `Login`, `Sessão`, `sucesso`)));
       },
       logout: () => {
+        try {
+          history.replaceState(null, ``, location.pathname + location.search);
+        } catch {}
         (Hh.remove(Ey, `session`), i(null));
       },
       authError: ``,
@@ -24943,11 +24946,58 @@ var K = () => {
     return e;
   },
   jy = (0, b.createContext)(null);
-function My({ initialView: e, initialDrill: t, children: n }) {
+/* ---- Endereços (URL): voltar/avançar do navegador, F5 e links diretos ---- */
+function msRotaLer(e) {
+  try {
+    let t = location.hash.replace(/^#\/?/, ``);
+    if (!t) return null;
+    let [n, r] = t.split(`?`),
+      i = new URLSearchParams(r || ``);
+    if (n === `contratos`) n = `inicio`;
+    if (!Fy[e] || !Ry(e, n)) return null;
+    let a = { secao: i.get(`s`) || `painel` };
+    return (
+      n === `inicio` &&
+        (i.get(`c`) && (a.contratoId = i.get(`c`)),
+        i.get(`m`) && (a.mes = i.get(`m`)),
+        i.get(`p`) && (a.colaboradorId = i.get(`p`))),
+      { view: n, drill: a }
+    );
+  } catch {
+    return null;
+  }
+}
+function msRotaUrl(e, t) {
+  if (e !== `inicio`) return `#/${e}`;
+  let n = new URLSearchParams();
+  (t.contratoId && n.set(`c`, t.contratoId),
+    t.mes && n.set(`m`, t.mes),
+    t.colaboradorId && n.set(`p`, t.colaboradorId),
+    t.secao && t.secao !== `painel` && n.set(`s`, t.secao));
+  let r = n.toString();
+  return `#/inicio${r ? `?${r}` : ``}`;
+}
+function My({ initialView: e, initialDrill: t, role: rl, children: n }) {
   let [r, i] = (0, b.useState)(e === `contratos` ? `inicio` : e),
     [a, o] = (0, b.useState)({}),
     [s, c] = (0, b.useState)(t ?? { secao: `painel` }),
-    l = (e, t = {}) => {
+    prim = (0, b.useRef)(!0);
+  ((0, b.useEffect)(() => {
+    let e = msRotaUrl(r, s);
+    if (location.hash !== e)
+      try {
+        prim.current ? history.replaceState(null, ``, e) : history.pushState(null, ``, e);
+      } catch {}
+    prim.current = !1;
+  }, [r, s]),
+    (0, b.useEffect)(() => {
+      let e = () => {
+        let e = msRotaLer(rl);
+        e && (i(e.view), c(e.drill), o({}), window.scrollTo({ top: 0 }));
+      };
+      return (window.addEventListener(`popstate`, e), () => window.removeEventListener(`popstate`, e));
+    }, [rl]));
+  let l = (e, t = {}) => {
       let n = e === `contratos` ? `inicio` : e;
       (n === `inicio` && c({ secao: `painel` }),
         o(e === `contratos` ? { modo: `tabela`, ...t } : t),
@@ -27736,13 +27786,16 @@ function j4({ contratoId: e, employeeId: t, pastas: n = I2 }) {
     d = a ? l : l.slice(0, 3),
     f = n.map((e) => v4(e).nome).join(` e `);
   return (0, I.jsxs)(`section`, {
-    className: U(`rounded-2xl border px-4 py-3`, u ? `border-bad/30 bg-bad/5` : `border-warn/40 bg-warn/10`),
+    className: `rounded-[24px] bg-[var(--tint-2)] px-4 py-3 sm:px-5 sm:py-4`,
     'aria-label': `Alertas de vencimento`,
     children: [
       (0, I.jsxs)(`header`, {
         className: `flex flex-wrap items-center gap-2`,
         children: [
-          (0, I.jsx)(Tg, { className: U(`size-5`, u ? `text-bad` : `text-warn`) }),
+          (0, I.jsx)(`span`, {
+            className: U(`grid size-8 place-items-center rounded-full`, u ? `bg-bad/12 text-bad` : `bg-[var(--tint-3)] text-ink`),
+            children: (0, I.jsx)(Tg, { className: `size-4` }),
+          }),
           (0, I.jsxs)(`p`, {
             className: `flex-1 font-semibold`,
             children: [
@@ -27836,7 +27889,7 @@ function M4() {
       (0, I.jsxs)(`div`, {
         children: [
           (0, I.jsx)(`h1`, {
-            className: `text-[22px] leading-tight font-bold text-ink sm:text-[28px]`,
+            className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
             children: `Central de Documentos`,
           }),
           (0, I.jsx)(`p`, {
@@ -28713,7 +28766,7 @@ function m3({ contratoId: e, mes: t }) {
         onClick: n,
         title: `${e.tipoNome} · ${M2[e.status]} · prazo ${B(e.prazo)}`,
         className: U(
-          `inline-flex min-h-8 items-center gap-1.5 rounded-none px-2.5 text-[13px] font-semibold`,
+          `inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold`,
           f3[e.status],
           n && `hover:ring-2 hover:ring-current/30`,
         ),
@@ -28767,7 +28820,7 @@ function m3({ contratoId: e, mes: t }) {
                       `span`,
                       {
                         className: U(
-                          `inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[13px] font-semibold`,
+                          `inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold`,
                           f3[e.s],
                         ),
                         children: [(0, I.jsx)(t, { className: `size-4` }), ` `, e.n, ` `, M2[e.s].toLowerCase()],
@@ -29362,7 +29415,7 @@ function v3({ id: e }) {
             children: [
               (0, I.jsxs)(`p`, { className: `text-sm text-muted`, children: [y.objeto, ` · `, x?.razaoSocial] }),
               (0, I.jsxs)(`h1`, {
-                className: `flex flex-wrap items-center gap-3 text-[22px] sm:text-[28px] leading-tight font-bold text-ink`,
+                className: `flex flex-wrap items-center gap-3 text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
                 children: [
                   `Contrato `,
                   y.numero,
@@ -29833,7 +29886,7 @@ function x3({ e, contrato: t }) {
                 className: `mt-3 flex flex-wrap items-center gap-2`,
                 children: [
                   (0, I.jsxs)(`span`, {
-                    className: `inline-flex items-center gap-2 rounded-none border border-line bg-[var(--tint-2)] px-3 py-1 text-[13px] font-semibold text-brand-2`,
+                    className: `inline-flex items-center gap-2 rounded-full border border-line bg-[var(--tint-2)] px-3 py-1 text-[13px] font-semibold text-brand-2`,
                     children: [(0, I.jsx)(kg, { className: `size-4` }), ` Contrato `, t.tipoVinculo, ` - `, t.numero],
                   }),
                   (0, I.jsx)(X, {
@@ -30359,7 +30412,7 @@ function M3({ contratoId: e, mes: t }) {
                   children: (0, I.jsx)($g, { className: `size-5` }),
                 }),
                 (0, I.jsx)(`h1`, {
-                  className: `text-[22px] leading-tight font-bold text-ink sm:text-[28px]`,
+                  className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
                   children: V(t),
                 }),
                 (0, I.jsx)(`button`, {
@@ -32063,7 +32116,7 @@ function g6() {
           (0, I.jsxs)(`div`, {
             children: [
               (0, I.jsx)(`h1`, {
-                className: `text-[22px] font-bold text-ink sm:text-[28px]`,
+                className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
                 children: `Coberturas de posto`,
               }),
               (0, I.jsx)(`p`, {
@@ -33493,8 +33546,8 @@ function D6({ e }) {
                 type: `button`,
                 onClick: () => o(e),
                 className: U(
-                  `min-h-9 rounded-none border border-line px-3 text-[13px] font-semibold`,
-                  a === e ? `bg-primary text-white` : `bg-bg text-brand-2`,
+                  `min-h-9 rounded-full px-4 text-[13px] font-medium transition-colors`,
+                  a === e ? `bg-ink ms-on-ink` : `bg-[var(--tint-2)] text-ink/70 hover:text-ink`,
                 ),
                 children: [
                   e === `todos` ? `Todos` : `${e}s`,
@@ -33776,8 +33829,8 @@ function j6({ e }) {
               type: `button`,
               onClick: () => s(e),
               className: U(
-                `min-h-9 rounded-none border border-line px-3 text-[13px] font-semibold`,
-                o === e ? `bg-primary text-white` : `bg-bg text-brand-2`,
+                `min-h-9 rounded-full px-4 text-[13px] font-medium transition-colors`,
+                o === e ? `bg-ink ms-on-ink` : `bg-[var(--tint-2)] text-ink/70 hover:text-ink`,
               ),
               children: e === `todos` ? `Todos` : e,
             },
@@ -34197,7 +34250,7 @@ function R6() {
       (0, I.jsxs)(`div`, {
         children: [
           (0, I.jsx)(`h1`, {
-            className: `text-[22px] sm:text-[28px] leading-tight font-bold text-ink`,
+            className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
             children: `Relatórios`,
           }),
           (0, I.jsx)(`p`, {
@@ -34207,7 +34260,7 @@ function R6() {
         ],
       }),
       (0, I.jsxs)(`div`, {
-        className: `grid gap-4 xl:grid-cols-2`,
+        className: `grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]`,
         children: [
           (0, I.jsxs)(J, {
             children: [
@@ -35117,7 +35170,7 @@ function $6() {
               className: `card flex items-center gap-3 p-3 text-left ${o ? `!border-ink ring-1 ring-ink` : `card-hover`}`,
               children: [
                 (0, I.jsx)(`span`, {
-                  className: `grid size-10 shrink-0 place-items-center ${r && Q6.includes(e) ? `bg-bad/10 text-bad` : r ? `bg-warn/12 text-[color-mix(in_srgb,var(--color-warn)_70%,black)]` : `bg-ok/10 text-ok`}`,
+                  className: `grid size-10 shrink-0 place-items-center rounded-full ${r && Q6.includes(e) ? `bg-bad/10 text-bad` : r ? `bg-warn/12 text-[color-mix(in_srgb,var(--color-warn)_70%,black)]` : `bg-ok/10 text-ok`}`,
                   children: r ? (0, I.jsx)(t, { className: `size-5` }) : (0, I.jsx)(s_, { className: `size-5` }),
                 }),
                 (0, I.jsxs)(`span`, {
@@ -37575,7 +37628,7 @@ function Tb({ embedded: em } = {}) {
           (0, I.jsxs)(`div`, {
             children: [
               (0, I.jsx)(`h1`, {
-                className: `text-[22px] sm:text-[28px] leading-tight font-bold text-ink`,
+                className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
                 children: `Painel gerencial`,
               }),
               (0, I.jsx)(`p`, {
@@ -38415,7 +38468,7 @@ function Ab() {
                 ],
               }),
               (0, I.jsxs)(`label`, {
-                className: `flex min-h-11 items-center gap-2 border border-line bg-white px-3 text-sm font-semibold`,
+                className: `flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--tint-2)] px-4 text-sm font-medium text-ink/80`,
                 children: [
                   (0, I.jsx)(`input`, { type: `checkbox`, checked: f, onChange: (e) => p(e.target.checked) }),
                   ` Só com pendências documentais`,
@@ -38545,7 +38598,7 @@ function jb() {
           (0, I.jsxs)(`div`, {
             children: [
               (0, I.jsx)(`h1`, {
-                className: `text-[22px] sm:text-[28px] font-bold text-ink`,
+                className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
                 children: `Tipos documentais`,
               }),
               (0, I.jsx)(`p`, { className: `text-muted`, children: `Tipos de documento e suas regras de validade.` }),
@@ -38821,7 +38874,7 @@ function Mb() {
       (0, I.jsxs)(`div`, {
         children: [
           (0, I.jsx)(`h1`, {
-            className: `text-[22px] sm:text-[28px] font-bold text-ink`,
+            className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
             children: `Regras de obrigatoriedade`,
           }),
           (0, I.jsx)(`p`, {
@@ -38930,7 +38983,7 @@ function Pb() {
     children: [
       (0, I.jsxs)(`div`, {
         children: [
-          (0, I.jsx)(`h1`, { className: `text-[22px] sm:text-[28px] font-bold text-ink`, children: `Vencimentos` }),
+          (0, I.jsx)(`h1`, { className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`, children: `Vencimentos` }),
           (0, I.jsx)(`p`, {
             className: `text-muted`,
             children: `Documentos com validade: vencidos e a vencer. Abra um documento para substituir ou atualizar a validade (conforme a permissão do perfil).`,
@@ -38954,8 +39007,8 @@ function Pb() {
                   type: `button`,
                   onClick: () => r(e),
                   className: U(
-                    `min-h-9 rounded-none border border-line px-3 text-[13px] font-semibold`,
-                    n === e ? `bg-primary text-white` : `bg-bg text-brand-2`,
+                    `min-h-9 rounded-full px-4 text-[13px] font-medium transition-colors`,
+                    n === e ? `bg-ink ms-on-ink` : `bg-[var(--tint-2)] text-ink/70 hover:text-ink`,
                   ),
                   children: t,
                 },
@@ -38984,7 +39037,7 @@ function Ib() {
         children: [
           (0, I.jsxs)(`div`, {
             children: [
-              (0, I.jsx)(`h1`, { className: `text-[22px] sm:text-[28px] font-bold text-ink`, children: `Usuários` }),
+              (0, I.jsx)(`h1`, { className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`, children: `Usuários` }),
               (0, I.jsx)(`p`, { className: `text-muted`, children: `Usuários com acesso ao sistema e seus perfis.` }),
             ],
           }),
@@ -39159,7 +39212,7 @@ function Rb() {
       (0, I.jsxs)(`div`, {
         children: [
           (0, I.jsx)(`h1`, {
-            className: `text-[22px] sm:text-[28px] font-bold text-ink`,
+            className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
             children: `Perfis de acesso`,
           }),
           (0, I.jsx)(`p`, { className: `text-muted`, children: `Cada perfil tem layout, menu e ações próprios.` }),
@@ -39207,7 +39260,7 @@ function zb() {
     children: [
       (0, I.jsxs)(`div`, {
         children: [
-          (0, I.jsx)(`h1`, { className: `text-[22px] sm:text-[28px] font-bold text-ink`, children: `Permissões` }),
+          (0, I.jsx)(`h1`, { className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`, children: `Permissões` }),
           (0, I.jsx)(`p`, {
             className: `text-muted`,
             children: `As alterações valem imediatamente para menus, ações e validações de todos os usuários do perfil.`,
@@ -39306,7 +39359,7 @@ function Bb() {
       (0, I.jsxs)(`div`, {
         children: [
           (0, I.jsx)(`h1`, {
-            className: `text-[22px] sm:text-[28px] font-bold text-ink`,
+            className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`,
             children: `Configurações gerais`,
           }),
           (0, I.jsx)(`p`, { className: `text-muted`, children: `Parâmetros do sistema.` }),
@@ -39405,7 +39458,7 @@ function Bb() {
                   (0, I.jsxs)(
                     `div`,
                     {
-                      className: `border border-line bg-[var(--tint-1)] px-3 py-2`,
+                      className: `rounded-2xl bg-[var(--tint-2)] px-4 py-3`,
                       children: [
                         (0, I.jsx)(`p`, {
                           className: `text-xl font-extrabold text-brand tabular-nums`,
@@ -39533,7 +39586,7 @@ function Vb() {
     children: [
       (0, I.jsxs)(`div`, {
         children: [
-          (0, I.jsx)(`h1`, { className: `text-[22px] sm:text-[28px] font-bold text-ink`, children: `Auditoria` }),
+          (0, I.jsx)(`h1`, { className: `text-[26px] leading-tight font-semibold tracking-[-0.03em] text-ink sm:text-[34px]`, children: `Auditoria` }),
           (0, I.jsx)(`p`, {
             className: `text-muted`,
             children: `Registro de todas as ações, inclusive tentativas negadas por permissão.`,
@@ -41152,7 +41205,12 @@ function t8() {
     d = (0, b.useRef)(null);
   ((0, b.useEffect)(() => {
     let e = (e) => {
-      (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === `k` && (e.preventDefault(), o(!0));
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === `k`) return (e.preventDefault(), o(!0));
+      // atalhos de uma tecla: só fora de campos de texto e sem modal aberto
+      let t = e.target,
+        n = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (n || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(`[aria-modal="true"]`)) return;
+      e.key === `/` ? (e.preventDefault(), o(!0)) : e.key === `?` && (e.preventDefault(), window.dispatchEvent(new Event(`ms-guia`)));
     };
     return (window.addEventListener(`keydown`, e), () => window.removeEventListener(`keydown`, e));
   }, []),
@@ -42228,6 +42286,30 @@ function h8() {
     onClose: () => u(o >= a.length - 1 ? `concluido` : `cancelado`),
   });
 }
+function MsTopo() {
+  let [e, t] = (0, b.useState)(!1);
+  return (
+    (0, b.useEffect)(() => {
+      let e = () => t(window.scrollY > 900);
+      return (e(), window.addEventListener(`scroll`, e, { passive: !0 }), () => window.removeEventListener(`scroll`, e));
+    }, []),
+    (0, I.jsx)(R, {
+      children:
+        e &&
+        (0, I.jsx)(z.button, {
+          type: `button`,
+          initial: { opacity: 0, scale: 0.8 },
+          animate: { opacity: 1, scale: 1 },
+          exit: { opacity: 0, scale: 0.8 },
+          onClick: () => window.scrollTo({ top: 0, behavior: `smooth` }),
+          'aria-label': `Voltar ao topo`,
+          title: `Voltar ao topo`,
+          className: `ms-on-ink fixed right-5 bottom-24 z-40 grid size-11 place-items-center rounded-full bg-ink shadow-[0_12px_30px_-10px_rgb(0_0_0/0.5)] lg:bottom-6`,
+          children: (0, I.jsx)(Zg, { className: `size-5 rotate-180` }),
+        }),
+    })
+  );
+}
 /* ---- Balões explicativos por tela ---- */
 var msA = {
     menu: { sel: `.ms-side` },
@@ -42245,12 +42327,12 @@ var msA = {
   },
   msPassoBusca = {
     titulo: `Busca rápida`,
-    texto: `Encontre qualquer contrato, colaborador ou tela digitando o nome ou o número. Atalho no teclado: Ctrl + K.`,
+    texto: `Encontre qualquer contrato, colaborador ou tela digitando o nome ou o número. Atalhos no teclado: Ctrl + K ou a tecla /.`,
     alvos: [msA.busca],
   },
   msPassoAjuda = {
     titulo: `Ajuda em todas as telas`,
-    texto: `Este botão explica a tela em que você está, passo a passo. Use sempre que tiver dúvida.`,
+    texto: `Este botão explica a tela em que você está, passo a passo. Use sempre que tiver dúvida. Atalho no teclado: tecla ?.`,
     alvos: [msA.ajuda],
   },
   msHomeGuia = {
@@ -42789,6 +42871,7 @@ function g8({ children: e }) {
             ],
           }),
     m = i === `inicio` ? `inicio-${o.contratoId}-${o.mes}-${o.colaboradorId}-${o.secao}` : i;
+  document.title = `${d?.label ?? `Início`} · ${u4.empresa}`;
   return (0, I.jsxs)(`div`, {
     className: `hero-bg flex min-h-full items-start`,
     children: [
@@ -42838,6 +42921,7 @@ function g8({ children: e }) {
       }),
       (0, I.jsx)(Wb, { fallback: null, children: (0, I.jsx)(h8, {}) }),
       (0, I.jsx)(Wb, { fallback: null, children: (0, I.jsx)(MsGuide, {}) }),
+      (0, I.jsx)(MsTopo, {}),
     ],
   });
 }
@@ -43080,7 +43164,9 @@ function S8() {
             animate: { opacity: 1 },
             exit: { opacity: 0 },
             children: (0, I.jsx)(My, {
-              initialView: Ly[e.role],
+              role: e.role,
+              initialView: msRotaLer(e.role)?.view ?? Ly[e.role],
+              initialDrill: msRotaLer(e.role)?.drill,
               children: (0, I.jsx)(g8, { children: (0, I.jsx)(Ub, {}) }),
             }),
           },

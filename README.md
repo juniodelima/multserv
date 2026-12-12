@@ -52,6 +52,8 @@ multserv/
 - Layout: menu lateral flutuante à esquerda (grupo ativo aberto, demais recolhidos), cabeçalho claro com busca, notificações e conta; no celular, barra inferior flutuante.
 - Painel inicial (`MsHome` no `app.js`) usado por Administrador e DP: saudação, atalhos, conformidade, 4 indicadores, prioridades do dia e próximos vencimentos.
 - Painel gerencial da Controladoria (`MsPainel`): anéis de saúde da operação (documentos em dia, ausências cobertas, pastas do mês e índice geral), 4 números do dia, evolução do quadro, situação dos documentos e ranking de pendências. A análise antiga com filtros (`Tb` com `embedded`) fica recolhida em "Análise detalhada".
+- Endereços por tela (`msRotaLer`/`msRotaUrl`): cada tela tem um link próprio (ex.: `#/colaboradores`, `#/inicio?c=ctr-1&m=2026-11`). O voltar/avançar do navegador e o F5 funcionam, e a aba mostra o nome da tela.
+- Atalhos: `Ctrl+K` ou `/` abre a busca; `?` abre a explicação da tela.
 - Balões explicativos por tela (`MsGuias` + `MsGuide`): aparecem na primeira visita a cada tela (por perfil), podem ser pulados e reabertos no botão "?" do topo ou em "Como usar esta tela" no menu da conta. Para desligar: "Desligar dicas automáticas" no mesmo menu. Alvos são seletores (`sel`) ou o começo do texto de um botão (`btn`).
 
 ## Como o sistema funciona

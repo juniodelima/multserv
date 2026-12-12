@@ -362,6 +362,9 @@
   .bottom-14 {
     bottom: calc(var(--spacing) * 14);
   }
+  .bottom-24 {
+    bottom: calc(var(--spacing) * 24);
+  }
   .bottom-\[max\(12px\,env\(safe-area-inset-bottom\)\)\] {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
@@ -1207,9 +1210,6 @@
   .rounded-md {
     border-radius: var(--radius-md);
   }
-  .rounded-none {
-    border-radius: 0;
-  }
   .rounded-sm {
     border-radius: var(--radius-sm);
   }
@@ -1264,12 +1264,6 @@
   }
   .border-bad {
     border-color: var(--color-bad);
-  }
-  .border-bad\/30 {
-    border-color: color-mix(in srgb, #e5342a 30%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--color-bad) 30%, transparent);
-    }
   }
   .border-black\/10 {
     border-color: color-mix(in srgb, #000 10%, transparent);
@@ -2266,6 +2260,10 @@
     --tw-shadow: 0 12px 28px -14px var(--tw-shadow-color, rgb(0 0 0/0.6));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .shadow-\[0_12px_30px_-10px_rgb\(0_0_0\/0\.5\)\] {
+    --tw-shadow: 0 12px 30px -10px var(--tw-shadow-color, rgb(0 0 0/0.5));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .shadow-\[0_20px_50px_-12px_rgb\(0_0_0\/0\.25\)\] {
     --tw-shadow: 0 20px 50px -12px var(--tw-shadow-color, rgb(0 0 0/0.25));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2765,6 +2763,9 @@
     .sm\:px-6 {
       padding-inline: calc(var(--spacing) * 6);
     }
+    .sm\:py-4 {
+      padding-block: calc(var(--spacing) * 4);
+    }
     .sm\:pr-2 {
       padding-right: calc(var(--spacing) * 2);
     }
@@ -2788,9 +2789,6 @@
     }
     .sm\:text-\[17px\] {
       font-size: 17px;
-    }
-    .sm\:text-\[28px\] {
-      font-size: 28px;
     }
     .sm\:text-\[34px\] {
       font-size: 34px;
@@ -2826,6 +2824,9 @@
     }
   }
   @media (width >= 64rem) {
+    .lg\:bottom-6 {
+      bottom: calc(var(--spacing) * 6);
+    }
     .lg\:col-span-2 {
       grid-column: span 2 / span 2;
     }
