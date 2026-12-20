@@ -27616,6 +27616,15 @@ function D4({ docs: e, showOwner: t, dense: n }) {
     [sel, setSel] = (0, b.useState)(() => new Set()),
     [lote, setLote] = (0, b.useState)(!1);
   (0, b.useEffect)(() => setSel(new Set()), [e]);
+  // só uma tabela com seleção por vez (evita duas barras de ações sobrepostas)
+  let eu = (0, b.useRef)({}).current;
+  ((0, b.useEffect)(() => {
+    sel.size && window.dispatchEvent(new CustomEvent(`ms-selecao`, { detail: eu }));
+  }, [sel]),
+    (0, b.useEffect)(() => {
+      let e = (e) => e.detail !== eu && setSel((e) => (e.size ? new Set() : e));
+      return (window.addEventListener(`ms-selecao`, e), () => window.removeEventListener(`ms-selecao`, e));
+    }, []));
   let selec = h.filter((e) => !t2(e)),
     todos = selec.length > 0 && selec.every((e) => sel.has(e.id)),
     marca = (e) =>
@@ -40327,7 +40336,10 @@ function MsLoteValidade({ open: e, docs: t, onClose: n, onDone: r }) {
       let t = i.documentTypes.find((t) => t.id === e.tipoId);
       return t?.validadeMeses ? Xm(H(), t.validadeMeses) : null;
     },
-    f = t.map((e) => ({ d: e, v: s === `regra` ? d(e) : l || null })),
+    // o lote só renova válidos e vencidos: pendente, em análise e não aplicável não viram "válido" por aqui
+    g = t.filter((e) => e.status === `valido` || e.status === `vencido`),
+    h = t.length - g.length,
+    f = g.map((e) => ({ d: e, v: s === `regra` ? d(e) : l || null })),
     p = f.filter((e) => e.v).length,
     m = () =>
       a(
@@ -40390,10 +40402,15 @@ function MsLoteValidade({ open: e, docs: t, onClose: n, onDone: r }) {
             'aria-label': `Nova validade`,
           }),
         s === `regra` &&
-          p < t.length &&
+          p < g.length &&
           (0, I.jsxs)(`p`, {
             className: `text-[12.5px] text-muted`,
-            children: [t.length - p, ` documento(s) não têm prazo de renovação no tipo e ficarão como estão.`],
+            children: [g.length - p, ` documento(s) não têm prazo de renovação no tipo e ficarão como estão.`],
+          }),
+        h > 0 &&
+          (0, I.jsxs)(`p`, {
+            className: `text-[12.5px] text-muted`,
+            children: [h, ` documento(s) pendentes, em análise ou não aplicáveis ficarão como estão.`],
           }),
       ],
     }),
